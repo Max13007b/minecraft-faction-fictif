@@ -110,9 +110,9 @@ const V = {};
 V.accueil = () => `
 <section class="hero">${img("hero", "Un château fort en voxels au crépuscule, devant une lune brisée dont les éclats tombent sur la vallée", 'fetchpriority="high"')}<canvas id="braises" aria-hidden="true"></canvas>
 <h1>La lune est tombée.<br>Prends ta part.</h1>
-<div class="hud"><p><i class="pt"></i> <span id="joueurs">${nb(joueurs)}</span> joueurs en ligne</p><button class="ip" data-a="ip">${IP}<span>Copier l'IP</span></button><a class="btn" href="#launcher" data-a="versLauncher">Télécharger le launcher</a></div></section>
+<div class="hud"><p><i class="pt"></i><span><span id="joueurs">${nb(joueurs)}</span> joueurs en ligne</span></p><button class="ip" data-a="ip">${IP}<span>Copier l'IP</span></button><a class="btn" href="#launcher" data-a="versLauncher">Télécharger le launcher</a></div></section>
 
-<section class="chute">${img("crater", "Un morceau de lune incandescent planté dans la vallée", 'loading="lazy"')}
+<section class="chute">
 <div class="chute-t"><h2>Vendredi, 21 h.<br>Un éclat tombe.</h2><p>La première faction qui le ramène à sa base remporte 900 Éclats. Les autres savent où tu habites.</p></div>
 <div class="rebours" id="rebours" role="timer" aria-label="Temps avant la prochaine Chute"></div></section>
 
@@ -121,7 +121,7 @@ V.accueil = () => `
 <ul><li><h3>Plante ta bannière</h3><p>15 membres, 2 alliances.</p></li><li><h3>Abats la muraille</h3><p>TNT, béliers, échelles. Rien ne tient éternellement.</p></li><li><h3>Prends les îles</h3><p>Elles se revendiquent aussi.</p></li></ul></section>
 
 <section class="lance" id="launcher"><div class="fen"><div class="onglets" aria-hidden="true"><b>Jouer</b><span>Mods</span><span>Skins</span><span>Réglages</span></div>
-<div class="sc">${img("hero", "", 'loading="lazy"')}<h2>Tout est dans<br>le launcher</h2></div>
+<div class="sc">${img("crater", "Un morceau de lune incandescent planté dans la vallée", 'loading="lazy"')}<h2>Tout est dans<br>le launcher</h2></div>
 <div class="bas"><div><p id="prog-t" aria-live="polite">Mods et shaders inclus. Minecraft Java requis.</p><div class="prog" role="progressbar" aria-label="Installation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i></i></div></div>
 <button class="btn" id="dl" data-a="launcher">Télécharger pour ${/Mac/.test(navigator.userAgent) ? "macOS" : /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? "Linux" : "Windows"}</button></div></div><p class="petit">Launcher fictif : le bouton joue une démo, aucun fichier n'est téléchargé.</p></section>
 
@@ -254,7 +254,7 @@ function rendre(garder) {
   if (r.startsWith("forum-")) h = pageForum(r.slice(6)); else if (r.startsWith("sujet-")) h = pageSujet(r.slice(6)); else if (r.startsWith("joueur-")) h = pageJoueur(r.slice(7)); else h = (Object.hasOwn(TITRE, r) ? V[r] : V.perdu)();
   if (route() !== r) return;
   $("#vue").innerHTML = h.replace(/ ([!?:;»])/g, "\u00a0$1").replace(/(\d) (?=\d{3}\b)/g, "$1\u00a0"); tete(); const nomPage = TITRE[r] || (/^(sujet|forum|joueur)-/.test(r) && $("#vue h1")?.firstChild.textContent); document.title = nomPage ? `${nomPage} · Cendrelune` : "Cendrelune";
-  if (!garder) { scrollTo({ top: 0, behavior: "instant" }); fermer(); if (avant !== null && avant !== r) $("#vue").focus({ preventScroll: true }); }
+  $("#vue").classList.toggle("neuf", !garder); if (!garder) { scrollTo({ top: 0, behavior: "instant" }); fermer(); if (avant !== null && avant !== r) $("#vue").focus({ preventScroll: true }); }
   if (avant !== r && !garder) cible = null; if (aCiter && r === "forum-taverne") { cible = aCiter; aCiter = null; } avant = r; poserBarre(); bas(); if (r === "accueil") { rebours(); braises(); }
 }
 addEventListener("hashchange", () => { if (!route().startsWith("forum")) cherche = ""; rendre(); });
