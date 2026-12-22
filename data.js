@@ -1,21 +1,21 @@
 // Contenu du site : tout ce qui est inventé se change ici.
 const IP = "play.cendrelune.example";
 const GRADES = [
-  { id: "iron", type: "grade", rang: 1, nom: "Iron", prix: 799, desc: "Pour poser ta première muraille.", plus: ["3 homes au lieu d'un", "Kit Iron toutes les 24 h", "Pseudo gris acier en jeu et sur le forum", "File d'attente prioritaire"] },
-  { id: "diamant", type: "grade", rang: 2, nom: "Diamant", prix: 1999, desc: "Pour ceux qui tiennent leur territoire.", plus: ["Tout le grade Iron", "8 homes et 2 coffres de faction en plus", "Kit Diamant toutes les 24 h", "/feed et /craft partout hors combat", "Traînée de poussière lunaire"] },
-  { id: "netherite", type: "grade", rang: 3, nom: "Netherite", prix: 3999, desc: "La couronne. Tout le monde te verra arriver.", plus: ["Tout le grade Diamant", "20 homes et un coffre personnel de 54 cases", "Kit Netherite toutes les 48 h", "Bannière animée sur ton claim", "Accès au salon privé et aux tests de saison", "1 000 Éclats offerts à l'achat"] },
+  { id: "iron", type: "grade", rang: 1, nom: "Iron", prix: 799, plus: ["3 homes au lieu d'un", "Kit Iron toutes les 24 h", "Pseudo gris acier en jeu et sur le forum", "File d'attente prioritaire"] },
+  { id: "diamant", type: "grade", rang: 2, nom: "Diamant", prix: 1999, plus: ["Tout le grade Iron", "8 homes et 2 coffres de faction en plus", "Kit Diamant toutes les 24 h", "/feed et /craft partout hors combat", "Traînée de poussière lunaire"] },
+  { id: "netherite", type: "grade", rang: 3, nom: "Netherite", prix: 3999, plus: ["Tout le grade Diamant", "20 homes et un coffre personnel de 54 cases", "Kit Netherite toutes les 48 h", "Bannière animée sur ton claim", "Accès au salon privé et aux tests de saison", "1 000 Éclats offerts à l'achat"] },
 ];
 const COINS = [
-  { id: "coins1", type: "coins", nom: "Une pile", n: 500, prix: 499, desc: "500 Éclats. De quoi s'offrir un premier titre." },
-  { id: "coins2", type: "coins", nom: "Une bourse", n: 1200, prix: 999, desc: "1 200 Éclats, dont 200 offerts." },
-  { id: "coins3", type: "coins", nom: "Un butin", n: 2800, prix: 1999, desc: "2 800 Éclats, dont 800 offerts." },
-  { id: "coins4", type: "coins", nom: "Le trésor", n: 6500, prix: 3999, desc: "6 500 Éclats, dont 2 500 offerts." },
+  { id: "coins1", type: "coins", nom: "Une pile", n: 500, prix: 499 },
+  { id: "coins2", type: "coins", nom: "Une bourse", n: 1200, prix: 999 },
+  { id: "coins3", type: "coins", nom: "Un butin", n: 2800, prix: 1999 },
+  { id: "coins4", type: "coins", nom: "Le trésor", n: 6500, prix: 3999 },
 ];
 const MERCH = [
-  { id: "peluche", type: "merch", nom: "Peluche Sélénite", prix: 2499, desc: "Le golem de la Chute, 28 cm. Ne pille personne." },
-  { id: "pull", type: "merch", nom: "Pull Lune brisée", prix: 4499, desc: "Molleton épais, lune brodée sur la poitrine.", tailles: ["S", "M", "L", "XL"] },
-  { id: "mug", type: "merch", nom: "Mug du veilleur", prix: 1499, desc: "35 cl pour tenir la garde jusqu'à l'aube." },
-  { id: "epee", type: "merch", nom: "Épée en mousse", prix: 1999, desc: "80 cm de mousse dense. Raids de salon autorisés." },
+  { id: "peluche", type: "merch", nom: "Peluche Sélénite", prix: 2499 },
+  { id: "pull", type: "merch", nom: "Pull Lune brisée", prix: 4499, tailles: ["S", "M", "L", "XL"] },
+  { id: "mug", type: "merch", nom: "Mug du veilleur", prix: 1499 },
+  { id: "epee", type: "merch", nom: "Épée en mousse", prix: 1999 },
 ];
 const PRODUITS = [...GRADES, ...COINS, ...MERCH];
 const TITRES = [
@@ -23,7 +23,6 @@ const TITRES = [
   { id: "seigneur", nom: "Seigneur de guerre", prix: 2200 }, { id: "dernier", nom: "Dernier debout", prix: 5000 },
 ];
 const CODES = { CHUTE10: 10 };
-const FACTIONS = [["Les Corbeaux", 9840], ["Ordre du Givre", 8125], ["Braisenuit", 7310], ["La Meute", 5460], ["Sans-Bannière", 3890]];
 const STAFF = { Maelwen: ["admin", "Fondation et événements"], Torgal: ["admin", "Mods et launcher"], Isk_: ["modo", "Forum et litiges"], Brumaire: ["modo", "Constructions"] };
 const CHANS = [
   { id: "annonces", nom: "annonces", g: "Quartier général", d: "Les nouvelles du serveur. Seule l'équipe publie, tout le monde répond.", ro: 1 },

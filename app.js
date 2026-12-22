@@ -99,9 +99,7 @@ function tete() {
   <button class="hb" id="menu" data-a="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 11 11" fill="currentColor" aria-hidden="true"><path d="M0 1h11v2H0zM0 5h11v2H0zM0 9h11v2H0z"/></svg></button></div>`;
 }
 function pied() {
-  $("#pied").innerHTML = `<div class="in"><div class="row sp"><a class="logo" href="#accueil">${LUNE}Cendrelune</a><div class="soc">${socBtn("Discord")}${socBtn("Twitter")}</div></div>
-  <nav class="row" aria-label="Pied de page"><a class="lien" href="#boutique">Boutique</a><a class="lien" href="#forum">Forum</a><a class="lien" href="#sujet-s2">Règlement</a><a class="lien" href="#apropos">À propos</a><a class="lien" href="#compte">Mon compte</a></nav>
-  <p class="petit">Cendrelune est un projet fictif : serveur, joueurs, chiffres, prix et paiements sont inventés, rien n'est vendu. Comptes et messages restent dans ton navigateur. Projet non affilié à Mojang ni à Microsoft.</p></div>`;
+  $("#pied").innerHTML = `<div class="soc">${["Discord", "Twitter"].map(n => `<button class="lien" data-a="social" data-n="${n}">${SOC[n]}${n}</button>`).join("")}<a class="lien" href="#sujet-s2">Règlement</a></div><p class="petit">Projet fictif, sans lien avec Mojang ni Microsoft. Rien n'est vendu, et comptes et messages restent dans ton navigateur.</p><a class="logo" href="#accueil">Cendrelune</a>`;
 }
 
 /* ---------- pages ---------- */
@@ -109,45 +107,34 @@ let joueurs = 1284;
 const V = {};
 V.accueil = () => `
 <section class="hero">${img("hero", "Un château fort en voxels au crépuscule, devant une lune brisée dont les éclats tombent sur la vallée", 'fetchpriority="high"')}<canvas id="braises" aria-hidden="true"></canvas>
-<div class="in"><div class="on-line"><i></i><span><span id="joueurs">${nb(joueurs)}</span> joueurs en ligne</span></div>
-<h1>La lune <br>est tombée. <br>Prends ta part.</h1>
-<p>Monte ta faction, fortifie ton territoire et bats-toi pour chaque éclat. Un serveur PvP Faction moddé, avec son propre launcher.</p>
-<div class="row"><a class="btn" href="#launcher" data-a="versLauncher">Télécharger le launcher</a>
-<button class="ip slot" data-a="ip">${IP}<span>Copier l'IP</span></button></div></div></section>
+<h1>La lune est tombée.<br>Prends ta part.</h1>
+<div class="hud"><p><i class="pt"></i> <span id="joueurs">${nb(joueurs)}</span> joueurs en ligne</p><button class="ip" data-a="ip">${IP}<span>Copier l'IP</span></button><a class="btn" href="#launcher" data-a="versLauncher">Télécharger le launcher</a></div></section>
 
-<section class="chute">${img("crater", "Un éclat de lune incandescent planté au fond d'un cratère", 'loading="lazy"')}
-<div class="band"><div class="in"><div><h2>Vendredi, 21 h. Un éclat tombe.</h2><p class="lead" style="color:var(--creme)">Chaque semaine, un morceau de lune s'écrase quelque part sur la carte. La première faction qui ramène son cœur à sa base remporte 900 Éclats. Toutes les autres savent où tu habites.</p></div>
-<div><p style="margin-bottom:10px">Prochaine Chute dans</p><div class="rebours" id="rebours" role="timer"></div></div></div></div></section>
+<section class="chute">${img("crater", "Un morceau de lune incandescent planté dans la vallée", 'loading="lazy"')}
+<div class="chute-t"><h2>Vendredi, 21 h.<br>Un éclat tombe.</h2><p>La première faction qui le ramène à sa base remporte 900 Éclats. Les autres savent où tu habites.</p></div>
+<div class="rebours" id="rebours" role="timer" aria-label="Temps avant la prochaine Chute"></div></section>
 
-<section class="band"><div class="in jeu">${img("castle", "La forteresse vue de près, bannières rouges au vent", 'loading="lazy"')}
-<div><h2>Construis le jour. Pille la nuit.</h2><ul style="margin-top:16px">
-<li><h3>Fonde ta faction</h3><p>Quinze membres, deux alliances et un territoire à revendiquer jusque sur les îles flottantes.</p></li>
-<li><h3>Lance un raid</h3><p>Canons à TNT, béliers et échelles d'assaut. Aucun mur ne tient éternellement.</p></li>
-<li><h3>Découvre 40 mods maison</h3><p>Armes lunaires, montures et machines de siège, déjà installés dans le launcher.</p></li></ul></div></div></section>
+<section class="fort">${img("castle", "La forteresse vue de près, bannières rouges au vent", 'loading="lazy"')}
+<h2>Construis le jour.<br>Pille la nuit.</h2>
+<ul><li><h3>Plante ta bannière</h3><p>15 membres, 2 alliances.</p></li><li><h3>Abats la muraille</h3><p>TNT, béliers, échelles. Rien ne tient éternellement.</p></li><li><h3>Prends les îles</h3><p>Elles se revendiquent aussi.</p></li></ul></section>
 
-<section class="band creme"><div class="in"><h2>Les Corbeaux tiennent la carte. Pour l'instant.</h2><p class="lead">Points gagnés au cratère et en raid depuis le début de la saison 4.</p>
-<ol class="rang">${FACTIONS.map(([n, p], i) => `<li><span>${i + 1}</span><span>${n}</span><span class="bar" style="width:${p / FACTIONS[0][1] * 100}%">${nb(p)}</span></li>`).join("")}</ol></div></section>
+<section class="lance" id="launcher"><div class="fen"><div class="onglets" aria-hidden="true"><b>Jouer</b><span>Mods</span><span>Skins</span><span>Réglages</span></div>
+<div class="sc">${img("hero", "", 'loading="lazy"')}<h2>Tout est dans<br>le launcher</h2></div>
+<div class="bas"><div><p id="prog-t" aria-live="polite">Mods et shaders inclus. Minecraft Java requis.</p><div class="prog" role="progressbar" aria-label="Installation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i></i></div></div>
+<button class="btn" id="dl" data-a="launcher">Télécharger pour ${/Mac/.test(navigator.userAgent) ? "macOS" : /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? "Linux" : "Windows"}</button></div></div><p class="petit">Launcher fictif : le bouton joue une démo, aucun fichier n'est téléchargé.</p></section>
 
-<section class="band" id="launcher"><div class="in lance"><div><h2>Un launcher, et tu es dans la vallée</h2>
-<ol><li>Télécharge le launcher Cendrelune.</li><li>Connecte-toi avec ton pseudo Minecraft.</li><li>Clique sur Jouer. Les mods s'installent tout seuls.</li></ol>
-<button class="btn" id="dl" data-a="launcher">Télécharger pour ${/Mac/.test(navigator.userAgent) ? "macOS" : /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? "Linux" : "Windows"}</button>
-<p class="petit" style="margin-top:12px">Version 2.3, Minecraft Java requis. Launcher fictif : le bouton joue une démo et ne télécharge aucun fichier.</p></div>
-<div class="fen"><aside><ul><li>Jouer</li><li>Mods</li><li>Skins</li><li>Réglages</li></ul></aside><div class="sc">${img("hero", "", 'loading="lazy"')}<div><h3>Saison 4 : la lune se rapproche</h3><div class="prog" role="progressbar" aria-label="Installation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i></i></div><p id="prog-t" aria-live="polite">Prêt à installer</p></div></div></div></div></section>
+<section class="disc"><ul>${[["Kerdrel", "Cratère repéré au nord-est. On part dans dix minutes."], ["Noxii", "Nous aussi. Enfin non. On ne vient pas du tout."], ["Sorbet", "J'apporte le pain."]].map(([n, t]) => `<li>${face(n)}<p><b>${n}</b>${t}</p></li>`).join("")}</ul>
+<div><h2>Tout se trahit sur Discord</h2>${socBtn("Discord", "b3")}</div></section>`;
 
-<section class="band disc"><div class="in"><div><h2>Tout se trahit sur Discord</h2><p>Alliances, coups bas et recrutement de dernière minute : la guerre commence dans les salons vocaux. 6 200 membres t'y attendent.</p>${socBtn("Discord", "b3")}</div>
-<div class="dw"><aside><b>Cendrelune</b><ul><li># annonces</li><li class="a"># chute-du-vendredi</li><li># recrutement</li><li># memes-de-guerre</li><li># clips</li></ul></aside><div class="m">
-${[["Kerdrel", "Cratère repéré au nord-est, 2 400 blocs. On part dans dix minutes."], ["Noxii", "Nous aussi. Enfin non. On ne vient pas du tout."], ["Sorbet", "J'apporte le pain."], ["Maelwen", "Impact dans 5 minutes. Bonne chance à tous !"]].map(([n, t]) => `<div class="msg">${face(n)}<div><b>${n}</b> ${badge(n)}<p>${t}</p></div></div>`).join("")}</div></div></div></section>`;
-
-const avantages = p => `<ul>${p.plus.map(x => `<li>${x}</li>`).join("")}</ul>`;
+const ajoutBtn = (p, c = "", t = "Ajouter", off = false) => `<button class="btn ${c}" data-a="ajout" data-id="${p.id}" ${off ? "disabled" : ""}>${t}<span class="vh"> ${p.nom}</span></button>`;
 V.boutique = () => {
-  const d = lire(), u = moi(d), r = rangDe(u);
-  return `<div class="page" style="padding-bottom:64px"><div class="in"><h1>La boutique du veilleur</h1><p class="lead">Soutiens le serveur, équipe ton personnage. Tu passes au grade supérieur ? Tu ne paies que la différence. Et avec le code <b style="color:var(--or)">CHUTE10</b>, c'est 10 % de moins.</p>
-<h2 style="margin-top:52px">Grades</h2><div class="grades">${GRADES.map(p => { const px = prixDe(p, u), a = p.rang <= r; return `<article class="grade ${p.rang === 3 ? "top" : ""}">${img(p.id, `Casque ${p.nom}`)}<h3 style="font-size:40px">${p.nom}</h3><p>${p.desc}</p>${avantages(p)}<div class="row sp" style="margin-top:auto"><span class="prix">${a ? "Acquis" : eur(px)}${!a && px < p.prix ? `<s>${eur(p.prix)}</s>` : ""}</span><button class="btn ${p.rang === 3 ? "" : "b3"}" data-a="ajout" data-id="${p.id}" ${a ? "disabled" : ""}>${a ? "Déjà à toi" : "Ajouter"}<span class="vh"> le grade ${p.nom}</span></button></div></article>`; }).join("")}</div></div></div>
-<section class="band" style="background:var(--nuit)"><div class="in"><h2>Éclats</h2><p class="lead">La monnaie de Cendrelune. Elle se gagne au cratère, ou s'achète ici, et s'échange contre des titres dans ton compte.</p>
-<div class="prods">${COINS.map(p => carte(p)).join("")}</div></div></section>
-<section class="band creme"><div class="in"><h2>Merch</h2><p class="lead">Pour porter les couleurs de la lune même hors ligne.</p><div class="prods">${MERCH.map(p => carte(p)).join("")}</div></div></section>`;
+  const u = moi(), r = rangDe(u), coffre = COINS[3];
+  return `<div class="page tete-b"><h1>La boutique</h1><p>Code <b>CHUTE10</b> : 10 % de moins sur tout le panier.</p></div>
+${GRADES.map(p => { const px = prixDe(p, u), a = p.rang <= r; return `<section class="gr g${p.rang}">${img(p.id, `Casque ${p.nom}`)}<div><h2>${p.nom}</h2><p>${p.plus.join(". ")}.</p></div><div class="achat"><span class="prix">${a ? "Acquis" : eur(px)}${!a && px < p.prix ? `<s>${eur(p.prix)}</s>` : ""}</span>${ajoutBtn(p, p.rang === 3 ? "" : "b3", a ? "Déjà à toi" : "Prendre ce grade", a)}</div></section>`; }).join("")}
+<section class="ecl"><div>${img("coins4", "Un coffre rempli d'Éclats", 'loading="lazy"')}</div><div><h2>Éclats</h2><p>À dépenser en titres dans ton compte.</p>
+<ul>${COINS.map(p => `<li>${img(p.id, "", 'loading="lazy"')}<b>${nb(p.n)}</b><span class="prix">${eur(p.prix)}</span>${ajoutBtn(p, "s b3")}</li>`).join("")}</ul></div></section>
+<section class="merch creme"><h2>Merch</h2>${MERCH.map(p => `<article class="m-${p.id}">${img(p.id, p.nom, 'loading="lazy"')}<div class="row sp"><h3>${p.nom}</h3><span class="prix">${eur(p.prix)}</span></div><div class="row">${p.tailles ? `<label class="vh" for="t-${p.id}">Taille</label><select id="t-${p.id}">${p.tailles.map(t => `<option ${t === "M" ? "selected" : ""}>${t}</option>`).join("")}</select>` : ""}${ajoutBtn(p, "s")}</div></article>`).join("")}</section>`;
 };
-const carte = p => `<article class="prod"><div class="slot ${p.type === "merch" ? "photo" : ""}">${img(p.id, p.nom, 'loading="lazy"')}</div><h3>${p.nom}</h3><p>${p.desc}</p>${p.tailles ? `<div><label for="t-${p.id}">Taille</label><select id="t-${p.id}" style="color:var(--creme)">${p.tailles.map(t => `<option ${t === "M" ? "selected" : ""}>${t}</option>`).join("")}</select></div>` : ""}<span class="prix" style="margin-top:auto">${eur(p.prix)}</span><button class="btn s ${p.type === "coins" ? "b3" : ""}" style="margin:0" data-a="ajout" data-id="${p.id}">Ajouter<span class="vh"> ${p.nom}</span></button></article>`;
 
 let apres = ""; // page à rouvrir après connexion
 const champ = (id, l, x, aide = "") => `<div class="ch"><label for="${id}">${l}</label><input id="${id}" name="${id}" ${x} aria-describedby="e-${id}">${aide ? `<small>${aide}</small>` : ""}<div class="err" id="e-${id}"></div></div>`;
@@ -169,7 +156,7 @@ V.panier = () => {
   const merch = pa.items.some(i => produit(i.id).type === "merch");
   return `<div class="page"><div class="in"><h1>Ton panier</h1><p class="lead">${u ? `Enregistré sur le compte de ${esc(u.pseudo)}. Tu le retrouveras à ta prochaine connexion.` : `Tu n'es pas connecté. <a href="#connexion">Connecte-toi</a> pour garder ce panier sur ton compte.`}</p>
 <div class="duo"><ul>${pa.items.map((i, k) => { const p = produit(i.id); return `<li class="li"><div class="slot ${p.type === "merch" ? "photo" : ""}">${img(p.id, "")}</div><div><h3>${nomLigne(i)}</h3><small>${p.type === "grade" && u && u.grade ? `Différence avec ton grade ${produit(u.grade).nom}` : eur(prixDe(p, u)) + " l'unité"}</small>${p.type === "grade" ? "" : `<div class="qte"><button data-a="q" data-k="${k}" data-v="-1" aria-label="Retirer un exemplaire">-</button><span aria-label="Quantité">${i.q}</span><button data-a="q" data-k="${k}" data-v="1" aria-label="Ajouter un exemplaire" ${i.q >= 10 ? "disabled" : ""}>+</button></div>`}</div><div><div class="prix">${eur(prixDe(p, u) * i.q)}</div><button class="lien" data-a="oter" data-k="${k}">Retirer<span class="vh"> ${nomLigne(i)}</span></button></div></li>`; }).join("")}</ul>
-<aside class="card"><h2 style="font-size:34px">Récapitulatif</h2><form data-f="code" class="row" style="margin-top:16px;flex-wrap:nowrap"><label class="vh" for="code">Code promo</label><input id="code" name="code" placeholder="Code promo" value="${esc(pa.code || "")}" autocomplete="off"><button class="btn b2 s" style="background:var(--trait)">OK</button></form>
+<aside class="recap"><form data-f="code" class="row" style="flex-wrap:nowrap"><label class="vh" for="code">Code promo</label><input id="code" name="code" placeholder="Code promo" value="${esc(pa.code || "")}" autocomplete="off"><button class="btn b2 s" style="background:var(--trait)">OK</button></form>
 <div class="tot"><span>Sous-total</span><span>${eur(c.sous)}</span>${c.remise ? `<span>Code ${esc(pa.code)}</span><span>-${eur(c.remise)}</span>` : ""}<span class="g">Total</span><span class="g">${eur(c.total)}</span></div>
 <fieldset class="pay" style="border:0;padding:0;margin:0 0 16px"><legend style="font-weight:600">Moyen de paiement fictif</legend>${["Carte de démonstration", "Bourse d'émeraudes", "Crédit du forgeron"].map((m, i) => `<label><input type="radio" name="pay" value="${m}" ${i ? "" : "checked"}>${m}</label>`).join("")}</fieldset>
 <button class="btn full" data-a="payer">${u ? "Payer (simulation)" : "Se connecter pour payer"}</button><p class="petit" style="margin-top:12px">Aucun argent n'est débité et aucune carte n'est demandée.${merch ? " Le merch est livré à ton avant-poste, inutile de donner une adresse." : ""}</p></aside></div></div></div>`;
@@ -181,10 +168,10 @@ V.compte = () => {
   return `<div class="page"><div class="in"><div class="prof">${face(u.pseudo)}<div><h1>${esc(u.pseudo)}</h1><div class="row" style="margin-top:12px;gap:8px">${badge(u.pseudo) || '<span class="tag">Sans grade</span>'}<span class="petit">Membre depuis le ${new Date(u.t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</span></div></div><div class="solde">${nb(u.eclats)}<small>Éclats</small></div></div>
 <div class="duo"><div>
 <section class="bloc"><div class="row sp"><h2>Ton panier</h2>${c.n ? `<a class="btn s" href="#panier">Voir et payer, ${eur(c.total)}</a>` : ""}</div>${c.n ? `<ul>${u.panier.items.map(i => `<li class="li"><div class="slot ${produit(i.id).type === "merch" ? "photo" : ""}">${img(i.id, "")}</div><h3>${nomLigne(i)}</h3><span>x ${i.q}</span></li>`).join("")}</ul>` : `<p>Il est vide. <a href="#boutique">Passe à la boutique</a> pour le remplir.</p>`}</section>
-<section class="bloc"><h2>Tes commandes</h2>${u.cmd.length ? u.cmd.slice().reverse().map(o => `<details class="card" style="margin-bottom:10px;padding:12px 20px"><summary><b>${o.id}</b>, ${new Date(o.t).toLocaleDateString("fr-FR")}, ${eur(o.total)}</summary><ul>${o.lignes.map(l => `<li>${esc(l.nom)} x ${l.q}, ${eur(l.prix)}</li>`).join("")}</ul><p class="petit">Payée avec : ${esc(o.pay)}. ${o.merch ? "Merch en route vers ton avant-poste." : "Activée sur ton compte."}</p></details>`).join("") : "<p>Aucune commande pour l'instant.</p>"}</section>
+<section class="bloc"><h2>Tes commandes</h2>${u.cmd.length ? u.cmd.slice().reverse().map(o => `<details class="cmd"><summary><b>${o.id}</b>, ${new Date(o.t).toLocaleDateString("fr-FR")}, ${eur(o.total)}</summary><ul>${o.lignes.map(l => `<li>${esc(l.nom)} x ${l.q}, ${eur(l.prix)}</li>`).join("")}</ul><p class="petit">Payée avec : ${esc(o.pay)}. ${o.merch ? "Merch en route vers ton avant-poste." : "Activée sur ton compte."}</p></details>`).join("") : "<p>Aucune commande pour l'instant.</p>"}</section>
 <section class="bloc"><h2>Tes sujets</h2>${miens.length ? `<ul>${miens.map(s => `<li><a class="lien" href="#sujet-${s.id}">${esc(s.titre)}</a> <span class="petit">${s.rep.length} réponse${s.rep.length > 1 ? "s" : ""}</span></li>`).join("")}</ul>` : `<p>Tu n'as rien publié. <a href="#forum">Lance une discussion</a>.</p>`}</section></div>
-<aside><section class="card bloc"><h2>Titres</h2><p class="petit">Affichés à côté de ton pseudo sur le forum.</p><ul class="titres">${TITRES.map(t => { const a = u.titres.includes(t.id), e = u.titre === t.id; return `<li><span>${t.nom}</span><button class="btn s ${a ? "b3" : ""}" data-a="titre" data-id="${t.id}" ${!a && u.eclats < t.prix ? "disabled" : ""}>${e ? "Retirer" : a ? "Porter" : nb(t.prix) + " Éclats"}<span class="vh"> ${t.nom}</span></button></li>`; }).join("")}</ul></section>
-<section class="card bloc"><h2>Sécurité</h2><p>${esc(u.email)}</p><details><summary>Changer de mot de passe</summary><form data-f="mdp" novalidate>${mdp("ancien", "Mot de passe actuel", "current-password")}${mdp("mdp", "Nouveau mot de passe", "new-password")}<button class="btn s">Enregistrer</button></form></details>
+<aside><section class="bloc"><h2>Titres</h2><ul class="titres">${TITRES.map(t => { const a = u.titres.includes(t.id), e = u.titre === t.id; return `<li><span>${t.nom}</span><button class="btn s ${a ? "b3" : ""}" data-a="titre" data-id="${t.id}" ${!a && u.eclats < t.prix ? "disabled" : ""}>${e ? "Retirer" : a ? "Porter" : nb(t.prix) + " Éclats"}<span class="vh"> ${t.nom}</span></button></li>`; }).join("")}</ul></section>
+<section class="bloc"><h2>Sécurité</h2><p>${esc(u.email)}</p><details><summary>Changer de mot de passe</summary><form data-f="mdp" novalidate>${mdp("ancien", "Mot de passe actuel", "current-password")}${mdp("mdp", "Nouveau mot de passe", "new-password")}<button class="btn s">Enregistrer</button></form></details>
 <button class="btn b2 full" style="margin-top:12px;background:var(--trait)" data-a="sortir">Se déconnecter</button><button class="lien" data-a="supprimer">Supprimer mon compte</button></section></aside></div></div></div>`;
 };
 
@@ -194,31 +181,31 @@ const voteBtn = (id, v) => `<button class="vote" data-a="vote" data-id="${id}" a
 const aVote = id => { const d = lire(), u = moi(d); return u && (d.votes[u.id] || []).includes(id); };
 const auteur = (nom, t) => `<div class="meta">${face(nom)}<b>${esc(nom)}</b>${badge(nom)}<span>${ilya(t)}</span></div>`;
 function canaux(actif) { const d = lire(); let g = ""; return `<nav class="chans" aria-label="Channels">${CHANS.map(c => (c.g !== g ? `<h2>${g = c.g}</h2>` : "") + `<a href="#forum-${c.id}" ${c.id === actif ? 'aria-current="page"' : ""}>${c.nom}<span>${c.chat ? "live" : d.sujets.filter(s => s.chan === c.id).length}</span></a>`).join("")}</nav>`; }
-const equipe = () => `<aside class="equipe card"><h2>L'équipe en ligne</h2><ul>${Object.entries(STAFF).map(([n, [r, x]]) => `<li>${face(n)}<div><b>${n}</b> <span class="tag ${r}">${r === "admin" ? "Admin" : "Modo"}</span><br><span style="color:var(--doux)">${x}</span></div></li>`).join("")}</ul><p class="petit">Joueurs simulés : tes messages ne quittent pas ton navigateur.</p></aside>`;
-const cadre = (c, h) => `<div class="page"><div class="forum">${canaux(c)}<div>${h}</div>${equipe()}</div></div>`;
+const equipe = () => `<aside class="equipe"><h2>L'équipe</h2><ul>${Object.entries(STAFF).map(([n, [r, x]]) => `<li>${face(n)}<b>${n}</b> ${r === "admin" ? "admin" : "modo"}</li>`).join("")}</ul><p class="petit">Joueurs simulés : tes messages ne quittent pas ton navigateur.</p></aside>`;
+const cadre = (c, h) => `<div class="page"><div class="forum"><div class="cote">${canaux(c)}${equipe()}</div><div>${h}</div></div></div>`;
 const listeSujets = c => {
   const q = cherche.toLowerCase().trim(), l = lire().sujets.filter(s => (q || !c || s.chan === c) && (!q || (s.titre + " " + s.texte + " " + s.par).toLowerCase().includes(q)));
   l.sort((a, b) => (c && !q ? !!b.pin - !!a.pin : 0) || (tri === "recent" ? b.t - a.t : b.v + b.rep.length * 3 - a.v - a.rep.length * 3));
-  return l.map(s => `<article class="suj ${s.pin && c ? "pin" : ""}">${voteBtn(s.id, s.v)}<div class="c"><h3><a href="#sujet-${s.id}">${esc(s.titre)}</a></h3><p class="ex">${esc(s.texte)}</p><div class="meta">${face(s.par)}<b>${esc(s.par)}</b>${badge(s.par)}<span>${ilya(s.t)}</span><span>${s.rep.length} réponse${s.rep.length > 1 ? "s" : ""}</span>${s.pin ? '<span class="tag">Épinglé</span>' : ""}${s.ok ? '<span class="tag ok">Résolu</span>' : ""}${!c || q ? `<span>#${CHANS.find(x => x.id === s.chan).nom}</span>` : ""}</div></div></article>`).join("") || `<div class="vide"><h2>${q ? "Rien trouvé" : "Personne n'a encore parlé"}</h2><p>${q ? "Essaie un autre mot." : "Lance la première discussion."}</p></div>`;
+  return l.map(s => `<article class="suj ${s.pin && c ? "pin" : ""}">${voteBtn(s.id, s.v)}<div class="c"><h3><a href="#sujet-${s.id}">${esc(s.titre)}</a></h3><p class="ex">${esc(s.texte)}</p><div class="meta">${face(s.par)}<b>${esc(s.par)}</b>${badge(s.par)}<span>${ilya(s.t)}</span><span>${s.rep.length} réponse${s.rep.length > 1 ? "s" : ""}</span>${s.pin ? "<span>épinglé</span>" : ""}${s.ok ? '<span class="resolu">résolu</span>' : ""}${!c || q ? `<span>#${CHANS.find(x => x.id === s.chan).nom}</span>` : ""}</div></div></article>`).join("") || `<div class="vide"><h2>${q ? "Rien trouvé" : "Personne n'a encore parlé"}</h2><p>${q ? "Essaie un autre mot." : "Lance la première discussion."}</p></div>`;
 };
 V.forum = () => pageForum("");
 function pageForum(id) {
   const c = CHANS.find(x => x.id === id); if (id && !c) return V.perdu(); if (c && c.chat) return pageChat(c);
   const peut = !c || !c.ro;
-  return cadre(id, `<div class="row sp"><div><h1 style="font-size:46px">${c ? "#" + c.nom : "Le forum"}</h1><p class="lead">${c ? c.d : "Les discussions du moment, tous channels confondus."}</p></div>${peut ? `<button class="btn" data-a="nouveau" data-c="${id}">Nouveau sujet</button>` : ""}</div>
+  return cadre(id, `<div class="row sp"><h1>${c ? "#" + c.nom : "Le forum"}</h1>${peut ? `<button class="btn" data-a="nouveau" data-c="${id}">Nouveau sujet</button>` : ""}</div>
 <h2 class="vh">Sujets</h2><div class="outils"><label class="vh" for="cherche">Rechercher</label><input id="cherche" type="search" placeholder="Rechercher dans le forum" value="${esc(cherche)}"><div class="seg" role="group" aria-label="Trier">${[["populaire", "Populaires"], ["recent", "Récents"]].map(([k, t]) => `<button data-a="tri" data-k="${k}" aria-pressed="${tri === k}">${t}</button>`).join("")}</div></div><div id="liste">${listeSujets(id)}</div>`);
 }
 function pageSujet(id) {
   const d = lire(), s = d.sujets.find(x => x.id === id), u = moi(d); if (!s) return V.perdu();
   const a = u && u.pseudo === s.par, c = CHANS.find(x => x.id === s.chan);
-  return cadre(s.chan, `<a class="lien" href="#forum-${s.chan}">Retour à #${c.nom}</a><article class="suj">${voteBtn(s.id, s.v)}<div class="c">${auteur(s.par, s.t)}<h1 style="font-size:42px;margin-top:12px;overflow-wrap:anywhere">${esc(s.titre)}</h1><p class="corps">${esc(s.texte)}</p><div class="row">${s.ok ? '<span class="tag ok">Résolu</span>' : ""}${a ? `<button class="lien" data-a="resolu" data-id="${s.id}">${s.ok ? "Rouvrir" : "Marquer comme résolu"}</button><button class="lien" data-a="supSujet" data-id="${s.id}">Supprimer</button>` : ""}</div></div></article>
+  return cadre(s.chan, `<a class="lien" href="#forum-${s.chan}">Retour à #${c.nom}</a><article class="suj">${voteBtn(s.id, s.v)}<div class="c">${auteur(s.par, s.t)}<h1 style="font-size:42px;margin-top:12px;overflow-wrap:anywhere">${esc(s.titre)}</h1><p class="corps">${esc(s.texte)}</p><div class="row">${s.ok ? '<span class="resolu">Résolu</span>' : ""}${a ? `<button class="lien" data-a="resolu" data-id="${s.id}">${s.ok ? "Rouvrir" : "Marquer comme résolu"}</button><button class="lien" data-a="supSujet" data-id="${s.id}">Supprimer</button>` : ""}</div></div></article>
 <h2 style="font-size:32px;margin:28px 0 14px">${s.rep.length ? `${s.rep.length} réponse${s.rep.length > 1 ? "s" : ""}` : "Aucune réponse pour l'instant"}</h2>
 ${s.rep.map(r => `<article class="suj rep ${STAFF[r.par] ? "adm" : ""}">${voteBtn(r.id, r.v)}<div class="c">${auteur(r.par, r.t)}<p class="corps" style="margin-bottom:0">${esc(r.texte)}</p>${r.auto ? '<p class="petit" style="margin-top:8px">Réponse automatique de démonstration</p>' : ""}${u && u.pseudo === r.par ? `<button class="lien" data-a="supRep" data-id="${s.id}" data-r="${r.id}">Supprimer</button>` : ""}</div></article>`).join("")}<p id="ecrit" style="padding:0" aria-live="polite"></p>
-${u ? `<form data-f="reponse" data-id="${s.id}" style="margin-top:18px"><label for="rep">Ta réponse</label><textarea id="rep" name="rep" maxlength="2000" required></textarea><div class="err" id="e-rep"></div><button class="btn" style="margin-top:12px">Répondre</button></form>` : `<div class="card row sp"><p>Connecte-toi pour répondre et voter.</p><button class="btn s" data-a="login">Connexion</button></div>`}`);
+${u ? `<form data-f="reponse" data-id="${s.id}" style="margin-top:18px"><label for="rep">Ta réponse</label><textarea id="rep" name="rep" maxlength="2000" required></textarea><div class="err" id="e-rep"></div><button class="btn" style="margin-top:12px">Répondre</button></form>` : `<div class="row"><p>Connecte-toi pour répondre et voter.</p><button class="btn s" data-a="login">Connexion</button></div>`}`);
 }
 const bulles = () => lire().chat.map(m => `<div class="msg">${face(m.par)}<div><b>${esc(m.par)}</b> ${badge(m.par)} <small>${ilya(m.t)}</small><p>${esc(m.texte)}</p></div></div>`).join("");
 function pageChat(c) {
-  return cadre(c.id, `<div class="chat"><h1>#${c.nom}<small>${c.d} Joueurs simulés pour la démo.</small></h1><div id="msgs" role="log" tabindex="0" aria-label="Messages">${bulles()}</div><div id="ecrit"></div>
+  return cadre(c.id, `<div class="chat"><h1>#${c.nom}</h1><div id="msgs" role="log" tabindex="0" aria-label="Messages">${bulles()}</div><div id="ecrit"></div>
 ${moi() ? `<form data-f="chat"><label class="vh" for="mess">Ton message</label><input id="mess" name="mess" maxlength="300" placeholder="Écris à la taverne" autocomplete="off"><button class="btn s">Envoyer</button></form>` : `<div class="cta row sp"><p>Connecte-toi pour parler.</p><button class="btn s" data-a="login">Connexion</button></div>`}</div>`);
 }
 const bas = () => { const m = $("#msgs"); if (m) m.scrollTop = m.scrollHeight; };
@@ -232,15 +219,13 @@ function bavarder(par, texte, attente) {
   setTimeout(() => { if ($("#msgs")) $("#ecrit").textContent = ""; dire(par, texte); }, attente);
 }
 
-V.apropos = () => `<section class="recit">${img("hero", "La vallée de Cendrelune au crépuscule")}<div class="in"><h1>Tout a commencé par une base rasée</h1></div></section>
-<section class="band" style="padding-top:40px"><div class="in texte"><div>
-<p>Hiver 2021. Trois amis, Maelwen, Torgal et Brumaire, passent quatre mois à bâtir une forteresse sur un serveur dont plus personne ne se souvient. Un mardi, à 4 h du matin, elle disparaît en onze minutes.</p>
-<p>Ils auraient pu arrêter là. À la place, ils ont regardé la vidéo du raid, vingt fois. C'était magnifique : l'approche par la rivière, le leurre à la porte nord, le trou dans le mur exactement au bon endroit. Ils venaient de perdre, et ils n'avaient jamais autant aimé ce jeu.</p>
+V.apropos = () => `<section class="recit">${img("hero", "La vallée de Cendrelune au crépuscule")}<h1>Tout a commencé<br>par une base rasée</h1></section>
+<section class="texte"><p class="gros">Hiver 2021. Trois amis passent quatre mois à bâtir une forteresse sur un serveur dont plus personne ne se souvient. Un mardi, à 4 h du matin, elle disparaît en onze minutes.</p>
+<div><p>Ils auraient pu arrêter là. À la place, ils ont regardé la vidéo du raid, vingt fois. L'approche par la rivière, le leurre à la porte nord, le trou dans le mur exactement au bon endroit. Ils venaient de perdre, et ils n'avaient jamais autant aimé ce jeu.</p>
 <p>Alors ils ont ouvert leur propre monde. Un monde où une défaite se raconte aussi bien qu'une victoire. Il leur manquait une raison de se battre. Torgal a cassé la lune.</p>
-<p>D'après la légende du serveur, elle s'est fendue la nuit où deux factions ont refusé de partager le ciel. Depuis, ses morceaux tombent un par un. On dit qu'une faction qui les réunirait tous pourrait la réparer. On dit aussi que personne ici n'a envie d'essayer : on s'amuserait beaucoup moins.</p></div>
-<div><h2 style="margin-bottom:24px">Quatre saisons plus tard</h2><ul class="temps">${[["2021", "La base rasée", "Le serveur ouvre avec 9 joueurs et une seule règle : pas de triche."], ["2022", "Saison 1, la fissure", "Première Chute. Personne n'avait prévu de sceau d'eau."], ["2023", "Saison 2, les bannières", "Les factions, les alliances et les premières grandes trahisons."], ["2025", "Saison 3, le launcher", "Quarante mods maison, installés en un clic."], ["2026", "Saison 4, la lune se rapproche", "Les îles flottantes deviennent des territoires."]].map(([a, t, x]) => `<li><b>${a}</b><div><h3>${t}</h3><span>${x}</span></div></li>`).join("")}</ul></div></div></section>
-<section class="band creme"><div class="in"><h2>Ceux qui rallument les torches</h2><div class="staff">${Object.entries(STAFF).map(([n, [r, x]]) => `<div>${face(n)}<h3>${n}</h3><p>${r === "admin" ? "Admin" : "Modération"}. ${x}.</p></div>`).join("")}</div></div></section>
-<section class="band"><div class="in row sp"><h2>La suite s'écrit vendredi à 21 h</h2><div class="row"><a class="btn" href="#inscription">Rejoindre l'aventure</a>${socBtn("Discord")}</div></div></section>`;
+<p>La légende dit qu'une faction qui réunirait tous les morceaux pourrait la réparer. Personne ici n'a envie d'essayer.</p></div></section>
+<section class="saisons">${[["2022", "La fissure", "Première Chute. Personne n'avait prévu de seau d'eau."], ["2023", "Les bannières", "Les alliances, puis les premières grandes trahisons."], ["2025", "Le launcher", "Les mods maison, installés en un clic."], ["2026", "La lune se rapproche", "Les îles flottantes deviennent des territoires."]].map(([a, t, x]) => `<div><b>${a}</b><h2>${t}</h2><p>${x}</p></div>`).join("")}</section>
+<section class="staff creme"><h2>Ceux qui rallument les torches</h2>${Object.entries(STAFF).map(([n, [r, x]]) => `<div class="${r}">${face(n)}<h3>${n}</h3><p>${x}</p></div>`).join("")}</section>`;
 V.perdu = () => `<div class="page"><div class="in vide">${img("peluche", "")}<h1>Tu es sorti de la carte</h1><p>Cette page n'existe pas, ou quelqu'un l'a pillée.</p><a class="btn" href="#accueil">Retour au spawn</a></div></div>`;
 
 /* ---------- navigation ---------- */
@@ -265,7 +250,7 @@ function rebours() {
   const el = $("#rebours"); if (!el) return;
   const n = new Date(), v = new Date(n); v.setHours(21, 0, 0, 0); v.setDate(v.getDate() + (5 - v.getDay() + 7) % 7); if (v <= n) v.setDate(v.getDate() + 7);
   const s = Math.floor((v - n) / 1000);
-  el.innerHTML = [[Math.floor(s / 86400), "jours"], [Math.floor(s / 3600) % 24, "heures"], [Math.floor(s / 60) % 60, "minutes"], [s % 60, "secondes"]].map(([x, t]) => `<div class="slot"><b>${String(x).padStart(2, "0")}</b>${t}</div>`).join("");
+  el.innerHTML = [[Math.floor(s / 86400), "j"], [Math.floor(s / 3600) % 24, "h"], [Math.floor(s / 60) % 60, "min"], [s % 60, "s"]].map(([x, t]) => `<span>${String(x).padStart(2, "0")}<small>${t}</small></span>`).join("");
 }
 setInterval(rebours, 1000);
 setInterval(() => { joueurs = Math.max(1180, Math.min(1390, joueurs + Math.round(Math.random() * 14 - 7))); const e = $("#joueurs"); if (e) e.textContent = nb(joueurs); }, 3500);
@@ -290,8 +275,8 @@ const A = {
   async ip() { try { await navigator.clipboard.writeText(IP); toast("IP copiée. On se retrouve en jeu !"); } catch { boite("L'adresse du serveur", `<input readonly value="${IP}" aria-label="Adresse du serveur" onfocus="this.select()"><div class="row"><button class="btn b2" data-a="fermer">Fermer</button></div>`); } },
   social(_, b) { boite(`${b.dataset.n} de Cendrelune`, `<p>Le serveur est fictif, son ${b.dataset.n} aussi : ce bouton ne mène nulle part pour l'instant. La vraie discussion se passe dans la taverne du forum.</p><div class="row"><a class="btn" href="#forum-taverne">Aller à la taverne</a><button class="btn b2" data-a="fermer">Fermer</button></div>`); },
   launcher(_, b) {
-    b.disabled = true; let p = 0; const E = [[0, "Téléchargement du launcher"], [35, "Installation des 40 mods"], [70, "Préparation des shaders"], [92, "Vérification des fichiers"]];
-    if (innerWidth < 860) $(".fen").scrollIntoView({ block: "center" });
+    b.disabled = true; let p = 0; const E = [[0, "Téléchargement du launcher"], [35, "Installation des mods"], [70, "Préparation des shaders"], [92, "Vérification des fichiers"]];
+    
     const i = setInterval(() => { const g = $("#prog"); if (!g) return clearInterval(i); p = Math.min(100, p + 2 + Math.random() * 5); g.firstElementChild.style.width = p + "%"; g.setAttribute("aria-valuenow", Math.round(p)); $("#prog-t").textContent = p < 100 ? E.filter(e => e[0] <= p).pop()[1] : "Prêt à jouer ! Fin de la démo : aucun fichier n'a été téléchargé."; if (p >= 100) { clearInterval(i); b.disabled = false; b.textContent = "Rejouer la démo"; } }, 130);
   },
   ajout(_, b) {
