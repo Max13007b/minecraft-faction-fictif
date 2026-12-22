@@ -39,6 +39,8 @@ const { chromium } = require("playwright"), assert = require("assert"), path = r
   assert.deepEqual((await db()).users[0].panier.items.map(i => i.id), ["netherite"]); ok("connexion : le meilleur grade reste au panier");
   await p.click("[data-a=supprimer]"); await p.click("[data-a=supprimerOui]"); await p.waitForTimeout(200); assert.equal((await db()).users.length, 0); ok("compte supprimé");
   await va("accueil"); await p.click("#dl"); await p.waitForFunction(() => document.querySelector("#prog-t").textContent.includes("Prêt à jouer"), null, { timeout: 15000 }); ok("démo du launcher");
+  await va("carte"); const tr = () => p.locator(".monde").evaluate(e => e.style.transform), t0 = await tr(); await p.locator(".c-lieux button", { hasText: "Braisenuit" }).click(); assert.match(await txt("#c-info"), /loups/); const t1 = await tr(); assert.notEqual(t0, t1);
+  await p.mouse.move(700, 450); await p.mouse.down(); await p.mouse.move(600, 400); await p.mouse.up(); const t2 = await tr(); assert.notEqual(t1, t2); await p.mouse.wheel(0, -300); await p.waitForTimeout(100); assert.notEqual(t2, await tr()); ok("carte : villes, glisser, zoom");
   await va("nimporte"); assert.match(await txt("#vue"), /sorti de la carte/); await va("%"); assert.match(await txt("#vue"), /sorti de la carte/); ok("page inconnue");
   assert.deepEqual(err, []); await b.close(); console.log("Tout passe.");
 })().catch(e => { console.error(e); process.exit(1); });

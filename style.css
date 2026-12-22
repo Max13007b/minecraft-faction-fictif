@@ -258,3 +258,17 @@ svg[viewBox="0 0 10 10"]{border-radius:16%}
 @supports(animation-timeline:view()){.chute-t,.rebours,.fort h2,.fen,.disc li,.disc>div,.gr>img,.ecl>div,.merch article,.saisons>div,.staff>div,.texte>*{animation:monte linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}
 }
 @media(min-width:861px){.auth>div:has([data-f=inscription]){width:min(640px,100%)}.auth form[data-f=inscription]{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}.auth form[data-f=inscription]>:is(.note,.err,.btn,label:has([type=checkbox])){grid-column:1/-1}}
+
+/* carte */
+.carte{position:relative;height:100svh;min-height:520px;overflow:hidden;background:#1b4f59;cursor:grab;touch-action:none;user-select:none}.carte:active{cursor:grabbing}
+.monde{position:absolute;width:1200px;height:800px;transform-origin:0 0}.monde.doux{transition:transform .8s cubic-bezier(.3,.7,.2,1)}.monde img{width:1200px;height:800px;max-width:none;image-rendering:pixelated;pointer-events:none}
+.lieu{position:absolute;transform:translate(-50%,-50%) scale(calc(1/var(--z,1)));border:0;background:none;padding:10px;min-height:44px;font:28px/1 Jersey,sans-serif;white-space:nowrap;color:#fff6e0;text-shadow:0 2px 0 #071a21,0 0 10px #071a21,0 0 4px #071a21}.lieu:hover,.lieu[aria-pressed=true]{color:var(--or)}
+.c-lieux{position:absolute;left:max(3vw,18px);bottom:28px;width:270px;padding:20px 22px;background:#0c2832e6;backdrop-filter:blur(14px);border-radius:22px;cursor:auto}.c-lieux h1{font-size:46px;margin-bottom:8px}.c-lieux button{display:block;width:100%;text-align:left;border:0;background:none;font:23px/1 Jersey,sans-serif;min-height:38px;padding:0}.c-lieux button:hover,.c-lieux button[aria-pressed=true]{color:var(--or)}
+#c-info{border-top:1px solid var(--filet);margin-top:10px;padding-top:12px;font-size:14px;line-height:1.5;min-height:88px;color:var(--doux)}#c-info b{color:var(--creme);font-size:16px}#c-info span{color:var(--or);margin-left:4px}
+.c-zoom{position:absolute;right:max(3vw,18px);bottom:28px;display:grid;gap:8px}.c-zoom button{width:52px;height:52px;border:0;border-radius:14px;background:#0c2832e6;font:34px/1 Jersey,sans-serif}.c-zoom button:hover{background:var(--haut)}
+.c-pos{position:absolute;right:max(3vw,18px);top:86px;font:22px/1 Jersey,sans-serif;text-shadow:0 1px 6px #071a21;pointer-events:none}
+.fort .vers{position:absolute;z-index:2;right:max(3vw,18px);top:calc(66px + 1.72*clamp(42px,6.6vw,104px))}#nav a{white-space:nowrap}
+@media(max-width:860px){.fort .vers{position:static;margin:18px max(3vw,18px) 0}}
+@media(min-width:861px) and (max-width:980px){#nav a,.hb{padding-inline:8px}}
+@media(max-width:760px){.lieu{font-size:22px}.c-pos{display:none}.c-lieux{left:12px;right:12px;bottom:12px;width:auto;padding:14px 16px}.c-lieux h1{display:none}.c-lieux>div{display:flex;gap:18px;overflow-x:auto}.c-lieux button{flex:none;width:auto;min-height:44px}#c-info{min-height:72px;margin-top:4px;padding-top:8px}.c-zoom{right:12px;bottom:170px}}
+@media(prefers-reduced-motion:reduce){.monde.doux{transition:none}}

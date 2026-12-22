@@ -96,7 +96,7 @@ function tete() {
   const d = lire(), u = moi(d), n = compter(panierDe(d), u).n, r = route();
   const sec = /^(sujet|forum|joueur)/.test(r) ? "forum" : r;
   $("#tete").innerHTML = `<div class="in"><a class="logo" href="#accueil">${LUNE}Cendrelune</a>
-  <nav id="nav" aria-label="Navigation principale">${[["accueil", "Accueil"], ["boutique", "Boutique"], ["forum", "Forum"], ["apropos", "À propos"]].map(([h, t]) => `<a href="#${h}" ${sec === h ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
+  <nav id="nav" aria-label="Navigation principale">${[["accueil", "Accueil"], ["boutique", "Boutique"], ["carte", "Carte"], ["forum", "Forum"], ["apropos", "À propos"]].map(([h, t]) => `<a href="#${h}" ${sec === h ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
   <a class="hb" href="#panier" aria-label="Panier, ${n} article${n > 1 ? "s" : ""}"><span class="n">Panier</span><svg class="n0" width="22" height="22" viewBox="0 0 11 11" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h9v3H1zM1 5h3v1h3V5h3v5H1zM5 4h1v2H5z"/></svg>${n ? `<b>${n}</b>` : ""}</a>
   <a class="hb" href="#${u ? "compte" : "connexion"}" ${u ? `aria-label="Mon compte, ${esc(u.pseudo)}"` : ""}>${u ? face(u.pseudo).replace("<svg", '<svg class="f"') + `<span class="n">${esc(u.pseudo)}</span>` : "Connexion"}</a>
   <button class="hb" id="menu" data-a="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 11 11" fill="currentColor" aria-hidden="true"><path d="M0 1h11v2H0zM0 5h11v2H0zM0 9h11v2H0z"/></svg></button></div>`;
@@ -119,7 +119,7 @@ V.accueil = () => `
 <div class="rebours" id="rebours" role="timer" aria-label="Temps avant la prochaine Chute"></div></section>
 
 <section class="fort">${img("castle", "La forteresse vue de près, bannières rouges au vent", 'loading="lazy"')}
-<h2>Construis le jour.<br>Pille la nuit.</h2>
+<h2>Construis le jour.<br>Pille la nuit.</h2><a class="btn b3 vers" href="#carte">Explorer la carte</a>
 <ul><li><h3>Plante ta bannière</h3><p>15 membres, 2 alliances.</p></li><li><h3>Abats la muraille</h3><p>TNT, béliers, échelles. Rien ne tient éternellement.</p></li><li><h3>Prends les îles</h3><p>Elles se revendiquent aussi.</p></li></ul></section>
 
 <section class="lance" id="launcher"><div class="fen"><div class="onglets" aria-hidden="true"><b>Jouer</b><span>Mods</span><span>Skins</span><span>Réglages</span></div>
@@ -249,9 +249,39 @@ V.apropos = () => `<section class="recit">${img("hero", "La vallée de Cendrelun
 <section class="staff creme"><h2>Ceux qui rallument les torches</h2>${Object.entries(STAFF).map(([n, [r, x]]) => `<div class="${r}"><a href="#joueur-${n}">${face(n)}<h3>${n}</h3></a><p>${x}</p></div>`).join("")}</section>`;
 V.perdu = () => `<div class="page"><div class="in vide">${img("peluche", "")}<h1>Tu es sorti de la carte</h1><p>Cette page n'existe pas, ou quelqu'un l'a pillée.</p><a class="btn" href="#accueil">Retour au spawn</a></div></div>`;
 
+V.carte = () => `<div class="carte" id="carte"><div class="monde">${img("carte", "Carte du monde vue du ciel : une île, six villes, un cratère et des îles flottantes", 'draggable="false"')}${LIEUX.map(([n, x, y], i) => `<button class="lieu" data-a="lieu" data-i="${i}" style="left:${x}px;top:${y}px">${n}</button>`).join("")}</div>
+<div class="c-lieux"><h1>Carte</h1><div>${LIEUX.map(([n], i) => `<button data-a="lieu" data-i="${i}">${n}</button>`).join("")}</div><p id="c-info" aria-live="polite">Glisse pour te déplacer, molette pour zoomer.</p></div>
+<div class="c-zoom"><button data-a="zoom" data-v="1.5" aria-label="Zoomer">+</button><button data-a="zoom" data-v=".667" aria-label="Dézoomer">-</button></div><p class="c-pos" id="c-pos" aria-hidden="true">X 0, Z 0</p></div>`;
+
+/* ---------- carte ---------- */
+let vue = null; // x, y : point de la carte au centre de l'écran ; z : zoom
+function cadrer(doux) {
+  const c = $("#carte"), W = c.clientWidth, H = c.clientHeight, min = Math.max(W / 1200, H / 800);
+  vue.z = Math.min(8, Math.max(min, vue.z)); const bx = W / 2 / vue.z, by = H / 2 / vue.z;
+  vue.x = Math.min(1200 - bx, Math.max(bx, vue.x)); vue.y = Math.min(800 - by, Math.max(by, vue.y));
+  const m = $(".monde"); m.classList.toggle("doux", !!doux); m.style.setProperty("--z", vue.z); m.style.transform = `translate(${W / 2 - vue.x * vue.z}px,${H / 2 - vue.y * vue.z}px) scale(${vue.z})`;
+}
+function zoomer(k, px, py) { // garde le point visé sous le curseur
+  const c = $("#carte"), dx = px - c.clientWidth / 2, dy = py - c.clientHeight / 2, z = vue.z, mx = vue.x + dx / z, my = vue.y + dy / z;
+  vue.z = Math.min(8, Math.max(c.clientWidth / 1200, c.clientHeight / 800, z * k)); vue.x = mx - dx / vue.z; vue.y = my - dy / vue.z; cadrer();
+}
+function carte() {
+  const c = $("#carte"); if (!c) return; vue ||= { x: 600, y: 390, z: 1 }; cadrer();
+  const P = new Map(), ici = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  c.addEventListener("wheel", e => { if (e.target.closest(".c-lieux")) return; e.preventDefault(); zoomer(Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0016)), ...ici(e)); }, { passive: false });
+  c.addEventListener("pointerdown", e => { if (!e.target.closest("button,.c-lieux")) { P.set(e.pointerId, ici(e)); c.setPointerCapture(e.pointerId); } });
+  c.addEventListener("pointermove", e => {
+    const [x, y] = ici(e), a = P.get(e.pointerId); $("#c-pos").textContent = `X ${Math.round((vue.x + (x - c.clientWidth / 2) / vue.z - 520) * 10)}, Z ${Math.round((vue.y + (y - c.clientHeight / 2) / vue.z - 410) * 10)}`;
+    if (!a) return; const o = [...P].find(([id]) => id !== e.pointerId)?.[1]; P.set(e.pointerId, [x, y]);
+    if (o) zoomer(Math.hypot(x - o[0], y - o[1]) / Math.max(1, Math.hypot(a[0] - o[0], a[1] - o[1])), (x + o[0]) / 2, (y + o[1]) / 2); else { vue.x -= (x - a[0]) / vue.z; vue.y -= (y - a[1]) / vue.z; cadrer(); }
+  });
+  for (const n of ["pointerup", "pointercancel"]) c.addEventListener(n, e => P.delete(e.pointerId));
+}
+addEventListener("resize", () => { if ($("#carte")) cadrer(); });
+
 /* ---------- navigation ---------- */
 const route = () => location.hash.slice(1) || "accueil"; // que des ancres ASCII, rien à décoder
-const TITRE = { accueil: "", boutique: "Boutique", forum: "Forum", apropos: "À propos", connexion: "Connexion", inscription: "Inscription", panier: "Panier", compte: "Mon compte" };
+const TITRE = { accueil: "", boutique: "Boutique", forum: "Forum", carte: "Carte", apropos: "À propos", connexion: "Connexion", inscription: "Inscription", panier: "Panier", compte: "Mon compte" };
 let avant = null, aCiter = null;
 function rendre(garder) {
   const r = route(); let h;
@@ -261,7 +291,7 @@ function rendre(garder) {
   if (route() !== r) return;
   $("#vue").innerHTML = h.replace(/ ([!?:;»])/g, "\u00a0$1").replace(/(\d) (?=\d{3}\b)/g, "$1\u00a0"); tete(); const nomPage = TITRE[r] || (/^(sujet|forum|joueur)-/.test(r) && $("#vue h1")?.firstChild.textContent); document.title = nomPage ? `${nomPage} · Cendrelune` : "Cendrelune";
   $("#vue").classList.toggle("neuf", !garder); if (!garder) { scrollTo({ top: 0, behavior: "instant" }); fermer(); if (avant !== null && avant !== r) $("#vue").focus({ preventScroll: true }); }
-  if (avant !== r && !garder) cible = null; if (aCiter && r === "forum-taverne") { cible = aCiter; aCiter = null; } avant = r; poserBarre(); bas(); if (r === "accueil") rebours(); braises();
+  if (avant !== r && !garder) cible = null; if (aCiter && r === "forum-taverne") { cible = aCiter; aCiter = null; } avant = r; poserBarre(); bas(); if (r === "accueil") rebours(); braises(); carte();
 }
 addEventListener("hashchange", () => { if (!route().startsWith("forum")) cherche = ""; rendre(); });
 addEventListener("storage", e => { if (e.key === CLE && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) rendre(true); });
@@ -293,6 +323,8 @@ const A = {
   fermer,
   versLauncher(e) { e.preventDefault(); $("#launcher").scrollIntoView(); },
   login: besoinLogin,
+  lieu(_, b) { const [n, x, y, q, d] = LIEUX[b.dataset.i]; vue = { x, y, z: Math.max(3.4, vue.z) }; cadrer(true); $("#c-info").innerHTML = `<b>${n}</b> <span>${q}</span><br>${d}`; document.querySelectorAll("[data-a=lieu]").forEach(e => e.setAttribute("aria-pressed", e.dataset.i === b.dataset.i)); },
+  zoom(_, b) { const c = $("#carte"); zoomer(+b.dataset.v, c.clientWidth / 2, c.clientHeight / 2); $(".monde").classList.add("doux"); },
   async ip() { try { await navigator.clipboard.writeText(IP); toast("IP copiée. On se retrouve en jeu !"); } catch { boite("L'adresse du serveur", `<input readonly value="${IP}" aria-label="Adresse du serveur" onfocus="this.select()"><div class="row"><button class="btn b2" data-a="fermer">Fermer</button></div>`); } },
   social(_, b) { boite(`${b.dataset.n} de Cendrelune`, `<p>Le serveur est fictif, son ${b.dataset.n} aussi : ce bouton ne mène nulle part pour l'instant. La vraie discussion se passe dans la taverne du forum.</p><div class="row"><a class="btn" href="#forum-taverne">Aller à la taverne</a><button class="btn b2" data-a="fermer">Fermer</button></div>`); },
   launcher(_, b) {

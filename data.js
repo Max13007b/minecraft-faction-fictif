@@ -59,3 +59,13 @@ const JOUEURS = { // faction, bio, grade
   Lumo: ["Les Corbeaux", "Pose des torches partout. Vraiment partout.", "diamant"], Grizou: ["Braisenuit", "Dompte des loups et perd ses bottes.", "iron"],
   PatateDouce: ["Sans faction", "Agriculture et diplomatie."], Mistral_: ["La Meute", "Toujours en retard aux raids."], Okarun: ["Sans faction", "Premier jour, déjà trois morts."],
 };
+const LIEUX = [ // x, y en pixels de img/carte.webp (1200 x 800)
+  ["Cendrelune", 520, 410, "Capitale", "Le spawn. Aucun pillage entre ses murs, tout est permis dehors."],
+  ["Le Cratère", 745, 330, "Zone de guerre", "Un éclat de lune y tombe chaque vendredi à 21 h."],
+  ["Fort-Corbeau", 400, 170, "Les Corbeaux", "La forteresse du nord. Ses archers voient loin."],
+  ["Braisenuit", 930, 520, "Braisenuit", "Des toits rouges, des loups et une rancune tenace."],
+  ["La Tanière", 235, 560, "La Meute", "Cachée dans la montagne, sans muraille."],
+  ["Port-Sélène", 610, 655, "Ville libre", "Les barques partent d'ici. Certaines reviennent."],
+  ["Hautdoré", 985, 240, "Ville libre", "Le blé, l'or et la vue sur les îles."],
+  ["Les îles hautes", 850, 130, "À revendiquer", "Flottantes et prenables depuis la saison 4."],
+];
