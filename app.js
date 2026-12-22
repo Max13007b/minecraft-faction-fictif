@@ -83,6 +83,8 @@ const badge = nom => {
   const u = lire().users.find(u => u.pseudo === nom); if (!u) return "";
   return (u.grade ? `<span class="tag ${u.grade}">${produit(u.grade).nom}</span>` : "") + (u.titre ? `<span class="tag t">${esc(TITRES.find(t => t.id === u.titre).nom)}</span>` : "");
 };
+const joueur = nom => `<a class="jo" href="#joueur-${esc(nom)}">${face(nom)}<b>${esc(nom)}</b></a>`;
+const citation = a => a ? `<button class="cite" data-a="voir" data-id="${esc(a.id)}"><b>${esc(a.par)}</b> ${esc(a.texte)}</button>` : "";
 const SOC = {
   Discord: `<svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path fill-rule="evenodd" d="M3 2h3v1h4V2h3v1h1v2h1v7h-1v1h-3v-2H5v2H2v-1H1V5h1V3h1zM5 6v3h2V6zm4 0v3h2V6z"/></svg>`,
   Twitter: `<svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M10 2h3v1h2v1h-1v2h-1v4h-1v2h-2v1H8v1H2v-1H1v-1h3v-1H3v-1H2V9H1V7h1V6H1V3h1v1h2v1h2v1h2V4h1V3h1z"/></svg>`,
@@ -91,7 +93,7 @@ const socBtn = (n, c = "b2") => `<button class="btn ${c}" data-a="social" data-n
 
 function tete() {
   const d = lire(), u = moi(d), n = compter(panierDe(d), u).n, r = route();
-  const sec = /^(sujet|forum)/.test(r) ? "forum" : r;
+  const sec = /^(sujet|forum|joueur)/.test(r) ? "forum" : r;
   $("#tete").innerHTML = `<div class="in"><a class="logo" href="#accueil">${LUNE}Cendrelune</a>
   <nav id="nav" aria-label="Navigation principale">${[["accueil", "Accueil"], ["boutique", "Boutique"], ["forum", "Forum"], ["apropos", "À propos"]].map(([h, t]) => `<a href="#${h}" ${sec === h ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
   <a class="hb" href="#panier" aria-label="Panier, ${n} article${n > 1 ? "s" : ""}"><span class="n">Panier</span><svg class="n0" width="22" height="22" viewBox="0 0 11 11" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h9v3H1zM1 5h3v1h3V5h3v5H1zM5 4h1v2H5z"/></svg>${n ? `<b>${n}</b>` : ""}</a>
@@ -123,7 +125,7 @@ V.accueil = () => `
 <div class="bas"><div><p id="prog-t" aria-live="polite">Mods et shaders inclus. Minecraft Java requis.</p><div class="prog" role="progressbar" aria-label="Installation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prog"><i></i></div></div>
 <button class="btn" id="dl" data-a="launcher">Télécharger pour ${/Mac/.test(navigator.userAgent) ? "macOS" : /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) ? "Linux" : "Windows"}</button></div></div><p class="petit">Launcher fictif : le bouton joue une démo, aucun fichier n'est téléchargé.</p></section>
 
-<section class="disc"><ul>${[["Kerdrel", "Cratère repéré au nord-est. On part dans dix minutes."], ["Noxii", "Nous aussi. Enfin non. On ne vient pas du tout."], ["Sorbet", "J'apporte le pain."]].map(([n, t]) => `<li>${face(n)}<p><b>${n}</b>${t}</p></li>`).join("")}</ul>
+<section class="disc"><ul>${[["Kerdrel", "Cratère repéré au nord-est. On part dans dix minutes."], ["Noxii", "Nous aussi. Enfin non. On ne vient pas du tout."], ["Sorbet", "J'apporte le pain."]].map(([n, t]) => `<li><a href="#joueur-${n}" aria-label="Profil de ${n}">${face(n)}</a><p><b>${n}</b>${t}</p></li>`).join("")}</ul>
 <div><h2>Tout se trahit sur Discord</h2>${socBtn("Discord", "b3")}</div></section>`;
 
 const ajoutBtn = (p, c = "", t = "Ajouter", off = false) => `<button class="btn ${c}" data-a="ajout" data-id="${p.id}" ${off ? "disabled" : ""}>${t}<span class="vh"> ${p.nom}</span></button>`;
@@ -165,7 +167,7 @@ V.panier = () => {
 V.compte = () => {
   const d = lire(), u = moi(d); if (!u) { apres = "compte"; location.replace("#connexion"); return ""; }
   const c = compter(u.panier, u), miens = d.sujets.filter(s => s.par === u.pseudo);
-  return `<div class="page"><div class="in"><div class="prof">${face(u.pseudo)}<div><h1>${esc(u.pseudo)}</h1><div class="row" style="margin-top:12px;gap:8px">${badge(u.pseudo) || '<span class="tag">Sans grade</span>'}<span class="petit">Membre depuis le ${new Date(u.t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</span></div></div><div class="solde">${nb(u.eclats)}<small>Éclats</small></div></div>
+  return `<div class="page"><div class="in"><div class="prof">${face(u.pseudo)}<div><h1>${esc(u.pseudo)}</h1><div class="row" style="margin-top:12px;gap:8px">${badge(u.pseudo) || '<span class="tag">Sans grade</span>'}<a href="#joueur-${esc(u.pseudo)}">Mon profil public</a><span class="petit">Membre depuis le ${new Date(u.t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</span></div></div><div class="solde">${nb(u.eclats)}<small>Éclats</small></div></div>
 <div class="duo"><div>
 <section class="bloc"><div class="row sp"><h2>Ton panier</h2>${c.n ? `<a class="btn s" href="#panier">Voir et payer, ${eur(c.total)}</a>` : ""}</div>${c.n ? `<ul>${u.panier.items.map(i => `<li class="li"><div class="slot ${produit(i.id).type === "merch" ? "photo" : ""}">${img(i.id, "")}</div><h3>${nomLigne(i)}</h3><span>x ${i.q}</span></li>`).join("")}</ul>` : `<p>Il est vide. <a href="#boutique">Passe à la boutique</a> pour le remplir.</p>`}</section>
 <section class="bloc"><h2>Tes commandes</h2>${u.cmd.length ? u.cmd.slice().reverse().map(o => `<details class="cmd"><summary><b>${o.id}</b>, ${new Date(o.t).toLocaleDateString("fr-FR")}, ${eur(o.total)}</summary><ul>${o.lignes.map(l => `<li>${esc(l.nom)} x ${l.q}, ${eur(l.prix)}</li>`).join("")}</ul><p class="petit">Payée avec : ${esc(o.pay)}. ${o.merch ? "Merch en route vers ton avant-poste." : "Activée sur ton compte."}</p></details>`).join("") : "<p>Aucune commande pour l'instant.</p>"}</section>
@@ -179,14 +181,14 @@ V.compte = () => {
 let tri = "populaire", cherche = "";
 const voteBtn = (id, v) => `<button class="vote" data-a="vote" data-id="${id}" aria-pressed="${!!aVote(id)}" aria-label="Voter pour, ${v} votes">${v}</button>`;
 const aVote = id => { const d = lire(), u = moi(d); return u && (d.votes[u.id] || []).includes(id); };
-const auteur = (nom, t) => `<div class="meta">${face(nom)}<b>${esc(nom)}</b>${badge(nom)}<span>${ilya(t)}</span></div>`;
+const auteur = (nom, t) => `<div class="meta">${joueur(nom)}${badge(nom)}<span>${ilya(t)}</span></div>`;
 function canaux(actif) { const d = lire(); let g = ""; return `<nav class="chans" aria-label="Channels">${CHANS.map(c => (c.g !== g ? `<h2>${g = c.g}</h2>` : "") + `<a href="#forum-${c.id}" ${c.id === actif ? 'aria-current="page"' : ""}>${c.nom}<span>${c.chat ? "live" : d.sujets.filter(s => s.chan === c.id).length}</span></a>`).join("")}</nav>`; }
-const equipe = () => `<aside class="equipe"><h2>L'équipe</h2><ul>${Object.entries(STAFF).map(([n, [r, x]]) => `<li>${face(n)}<b>${n}</b> ${r === "admin" ? "admin" : "modo"}</li>`).join("")}</ul><p class="petit">Joueurs simulés : tes messages ne quittent pas ton navigateur.</p></aside>`;
+const equipe = () => `<aside class="equipe"><h2>L'équipe</h2><ul>${Object.entries(STAFF).map(([n, [r, x]]) => `<li>${joueur(n)} ${r === "admin" ? "admin" : "modo"}</li>`).join("")}</ul><p class="petit">Joueurs simulés : tes messages ne quittent pas ton navigateur.</p></aside>`;
 const cadre = (c, h) => `<div class="page"><div class="forum"><div class="cote">${canaux(c)}${equipe()}</div><div>${h}</div></div></div>`;
 const listeSujets = c => {
   const q = cherche.toLowerCase().trim(), l = lire().sujets.filter(s => (q || !c || s.chan === c) && (!q || (s.titre + " " + s.texte + " " + s.par).toLowerCase().includes(q)));
   l.sort((a, b) => (c && !q ? !!b.pin - !!a.pin : 0) || (tri === "recent" ? b.t - a.t : b.v + b.rep.length * 3 - a.v - a.rep.length * 3));
-  return l.map(s => `<article class="suj ${s.pin && c ? "pin" : ""}">${voteBtn(s.id, s.v)}<div class="c"><h3><a href="#sujet-${s.id}">${esc(s.titre)}</a></h3><p class="ex">${esc(s.texte)}</p><div class="meta">${face(s.par)}<b>${esc(s.par)}</b>${badge(s.par)}<span>${ilya(s.t)}</span><span>${s.rep.length} réponse${s.rep.length > 1 ? "s" : ""}</span>${s.pin ? "<span>épinglé</span>" : ""}${s.ok ? '<span class="resolu">résolu</span>' : ""}${!c || q ? `<span>#${CHANS.find(x => x.id === s.chan).nom}</span>` : ""}</div></div></article>`).join("") || `<div class="vide"><h2>${q ? "Rien trouvé" : "Personne n'a encore parlé"}</h2><p>${q ? "Essaie un autre mot." : "Lance la première discussion."}</p></div>`;
+  return l.map(s => `<article class="suj ${s.pin && c ? "pin" : ""}">${voteBtn(s.id, s.v)}<div class="c"><h3><a href="#sujet-${s.id}">${esc(s.titre)}</a></h3><p class="ex">${esc(s.texte)}</p><div class="meta">${joueur(s.par)}${badge(s.par)}<span>${ilya(s.t)}</span><span>${s.rep.length} réponse${s.rep.length > 1 ? "s" : ""}</span>${s.pin ? "<span>épinglé</span>" : ""}${s.ok ? '<span class="resolu">résolu</span>' : ""}${!c || q ? `<span>#${CHANS.find(x => x.id === s.chan).nom}</span>` : ""}</div></div></article>`).join("") || `<div class="vide"><h2>${q ? "Rien trouvé" : "Personne n'a encore parlé"}</h2><p>${q ? "Essaie un autre mot." : "Lance la première discussion."}</p></div>`;
 };
 V.forum = () => pageForum("");
 function pageForum(id) {
@@ -198,25 +200,38 @@ function pageForum(id) {
 function pageSujet(id) {
   const d = lire(), s = d.sujets.find(x => x.id === id), u = moi(d); if (!s) return V.perdu();
   const a = u && u.pseudo === s.par, c = CHANS.find(x => x.id === s.chan);
-  return cadre(s.chan, `<a class="lien" href="#forum-${s.chan}">Retour à #${c.nom}</a><article class="suj">${voteBtn(s.id, s.v)}<div class="c">${auteur(s.par, s.t)}<h1 style="font-size:42px;margin-top:12px;overflow-wrap:anywhere">${esc(s.titre)}</h1><p class="corps">${esc(s.texte)}</p><div class="row">${s.ok ? '<span class="resolu">Résolu</span>' : ""}${a ? `<button class="lien" data-a="resolu" data-id="${s.id}">${s.ok ? "Rouvrir" : "Marquer comme résolu"}</button><button class="lien" data-a="supSujet" data-id="${s.id}">Supprimer</button>` : ""}</div></div></article>
+  return cadre(s.chan, `<a class="lien" href="#forum-${s.chan}">Retour à #${c.nom}</a><article class="suj">${voteBtn(s.id, s.v)}<div class="c" id="${s.id}">${auteur(s.par, s.t)}<h1 style="font-size:42px;margin-top:12px;overflow-wrap:anywhere">${esc(s.titre)}</h1><p class="corps">${esc(s.texte)}</p><div class="row">${s.ok ? '<span class="resolu">Résolu</span>' : ""}${a ? `<button class="lien" data-a="resolu" data-id="${s.id}">${s.ok ? "Rouvrir" : "Marquer comme résolu"}</button><button class="lien" data-a="supSujet" data-id="${s.id}">Supprimer</button>` : ""}</div></div></article>
 <h2 style="font-size:32px;margin:28px 0 14px">${s.rep.length ? `${s.rep.length} réponse${s.rep.length > 1 ? "s" : ""}` : "Aucune réponse pour l'instant"}</h2>
-${s.rep.map(r => `<article class="suj rep ${STAFF[r.par] ? "adm" : ""}">${voteBtn(r.id, r.v)}<div class="c">${auteur(r.par, r.t)}<p class="corps" style="margin-bottom:0">${esc(r.texte)}</p>${r.auto ? '<p class="petit" style="margin-top:8px">Réponse automatique de démonstration</p>' : ""}${u && u.pseudo === r.par ? `<button class="lien" data-a="supRep" data-id="${s.id}" data-r="${r.id}">Supprimer</button>` : ""}</div></article>`).join("")}<p id="ecrit" style="padding:0" aria-live="polite"></p>
-${u ? `<form data-f="reponse" data-id="${s.id}" style="margin-top:18px"><label for="rep">Ta réponse</label><textarea id="rep" name="rep" maxlength="2000" required></textarea><div class="err" id="e-rep"></div><button class="btn" style="margin-top:12px">Répondre</button></form>` : `<div class="row"><p>Connecte-toi pour répondre et voter.</p><button class="btn s" data-a="login">Connexion</button></div>`}`);
+${s.rep.map(r => `<article class="suj rep ${STAFF[r.par] ? "adm" : ""}">${voteBtn(r.id, r.v)}<div class="c" id="${r.id}">${auteur(r.par, r.t)}${citation(r.a)}<p class="corps" style="margin-bottom:0">${esc(r.texte)}</p>${r.auto ? '<p class="petit" style="margin-top:8px">Réponse automatique de démonstration</p>' : ""}${u ? `<button class="lien rp" data-a="citer" data-id="${r.id}">Répondre<span class="vh"> à ${esc(r.par)}</span></button>` : ""}${u && u.pseudo === r.par ? ` <button class="lien" data-a="supRep" data-id="${s.id}" data-r="${r.id}">Supprimer</button>` : ""}</div></article>`).join("")}<p id="ecrit" style="padding:0" aria-live="polite"></p>
+${u ? `<form data-f="reponse" data-id="${s.id}" style="margin-top:18px"><label for="rep">Ta réponse</label><div id="cible" class="cible"></div><textarea id="rep" name="rep" maxlength="2000" required></textarea><div class="err" id="e-rep"></div><button class="btn" style="margin-top:12px">Répondre</button></form>` : `<div class="row"><p>Connecte-toi pour répondre et voter.</p><button class="btn s" data-a="login">Connexion</button></div>`}`);
 }
-const bulles = () => lire().chat.map(m => `<div class="msg">${face(m.par)}<div><b>${esc(m.par)}</b> ${badge(m.par)} <small>${ilya(m.t)}</small><p>${esc(m.texte)}</p></div></div>`).join("");
+const idM = m => "m" + m.t + "-" + m.par; // identifiant stable d'un message du chat
+const bulles = () => lire().chat.map(m => `<div class="msg" id="${idM(m)}"><a href="#joueur-${esc(m.par)}" aria-hidden="true" tabindex="-1">${face(m.par)}</a><div>${citation(m.a)}<a class="nom" href="#joueur-${esc(m.par)}"><b>${esc(m.par)}</b></a> ${badge(m.par)} <small>${ilya(m.t)}</small><p>${esc(m.texte)}</p></div>${moi() ? `<button class="lien rp" data-a="citer" data-id="${idM(m)}">Répondre<span class="vh"> à ${esc(m.par)}</span></button>` : ""}</div>`).join("");
+let cible = null; // message auquel on répond
+const barre = () => cible ? `<span>Réponse à <b>${esc(cible.par)}</b> : ${esc(cible.texte)}</span><button type="button" class="lien" data-a="pasCiter">Annuler</button>` : "";
+const poserBarre = () => { const c = $("#cible"); if (c) c.innerHTML = barre(); };
+function pageJoueur(nom) {
+  const d = lire(), u = d.users.find(u => u.pseudo === nom), j = Object.hasOwn(JOUEURS, nom) ? JOUEURS[nom] : null; if (!u && !j) return V.perdu();
+  const suj = d.sujets.filter(s => s.par === nom).sort((a, b) => b.t - a.t), rep = d.sujets.flatMap(s => s.rep.filter(r => r.par === nom).map(r => ({ s, r }))).sort((a, b) => b.r.t - a.r.t), dit = d.chat.filter(m => m.par === nom).slice(-3).reverse();
+  const votes = [...suj, ...rep.map(x => x.r)].reduce((n, x) => n + x.v, 0), lui = u && moi(d) === u;
+  return `<div class="page joueur"><div class="jt">${face(nom)}<div><h1>${esc(nom)}</h1><div class="row">${badge(nom)}<span>${j ? j[0] : `Membre depuis le ${new Date(u.t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}`}</span></div>${j ? `<p>${j[1]}</p>` : ""}${lui ? '<a class="lien" href="#compte">Gérer mon compte</a>' : `<button class="btn" data-a="interpeller" data-n="${esc(nom)}">Interpeller à la taverne</button>`}</div>
+<p class="solde">${votes}<small>vote${votes > 1 ? "s" : ""} reçu${votes > 1 ? "s" : ""}</small></p></div>
+<div class="jl"><section><h2>Sujets</h2>${suj.map(s => `<a href="#sujet-${s.id}"><h3>${esc(s.titre)}</h3><span>${ilya(s.t)}, ${s.rep.length} réponse${s.rep.length > 1 ? "s" : ""}</span></a>`).join("") || "<p>Aucun sujet.</p>"}</section>
+<section><h2>Réponses</h2>${rep.slice(0, 6).map(({ s, r }) => `<a href="#sujet-${s.id}"><p>${esc(r.texte)}</p><span>dans ${esc(s.titre)}</span></a>`).join("") || "<p>Aucune réponse.</p>"}${dit.length ? `<h2>À la taverne</h2>${dit.map(m => `<a href="#forum-taverne"><p>${esc(m.texte)}</p><span>${ilya(m.t)}</span></a>`).join("")}` : ""}</section></div></div>`;
+}
 function pageChat(c) {
   return cadre(c.id, `<div class="chat"><h1>#${c.nom}</h1><div id="msgs" role="log" tabindex="0" aria-label="Messages">${bulles()}</div><div id="ecrit"></div>
-${moi() ? `<form data-f="chat"><label class="vh" for="mess">Ton message</label><input id="mess" name="mess" maxlength="300" placeholder="Écris à la taverne" autocomplete="off"><button class="btn s">Envoyer</button></form>` : `<div class="cta row sp"><p>Connecte-toi pour parler.</p><button class="btn s" data-a="login">Connexion</button></div>`}</div>`);
+${moi() ? `<div id="cible" class="cible"></div><form data-f="chat"><label class="vh" for="mess">Ton message</label><input id="mess" name="mess" maxlength="300" placeholder="Écris à la taverne" autocomplete="off"><button class="btn s">Envoyer</button></form>` : `<div class="cta row sp"><p>Connecte-toi pour parler.</p><button class="btn s" data-a="login">Connexion</button></div>`}</div>`);
 }
 const bas = () => { const m = $("#msgs"); if (m) m.scrollTop = m.scrollHeight; };
-function dire(par, texte) {
-  maj(d => { d.chat.push({ par, t: Date.now(), texte }); d.chat = d.chat.slice(-120); });
+function dire(par, texte, a) {
+  maj(d => { d.chat.push({ par, t: Date.now(), texte, ...a && { a } }); d.chat = d.chat.slice(-120); });
   const m = $("#msgs"); if (!m) return; const colle = m.scrollHeight - m.scrollTop - m.clientHeight < 80 || moi()?.pseudo === par;
   m.innerHTML = bulles(); if (colle) bas();
 }
-function bavarder(par, texte, attente) {
+function bavarder(par, texte, attente, a) {
   setTimeout(() => { if ($("#msgs")) $("#ecrit").textContent = `${par} écrit...`; }, attente * .3);
-  setTimeout(() => { if ($("#msgs")) $("#ecrit").textContent = ""; dire(par, texte); }, attente);
+  setTimeout(() => { if ($("#msgs")) $("#ecrit").textContent = ""; dire(par, texte, a); }, attente);
 }
 
 V.apropos = () => `<section class="recit">${img("hero", "La vallée de Cendrelune au crépuscule")}<h1>Tout a commencé<br>par une base rasée</h1></section>
@@ -225,22 +240,22 @@ V.apropos = () => `<section class="recit">${img("hero", "La vallée de Cendrelun
 <p>Alors ils ont ouvert leur propre monde. Un monde où une défaite se raconte aussi bien qu'une victoire. Il leur manquait une raison de se battre. Torgal a cassé la lune.</p>
 <p>La légende dit qu'une faction qui réunirait tous les morceaux pourrait la réparer. Personne ici n'a envie d'essayer.</p></div></section>
 <section class="saisons">${[["2022", "La fissure", "Première Chute. Personne n'avait prévu de seau d'eau."], ["2023", "Les bannières", "Les alliances, puis les premières grandes trahisons."], ["2025", "Le launcher", "Les mods maison, installés en un clic."], ["2026", "La lune se rapproche", "Les îles flottantes deviennent des territoires."]].map(([a, t, x]) => `<div><b>${a}</b><h2>${t}</h2><p>${x}</p></div>`).join("")}</section>
-<section class="staff creme"><h2>Ceux qui rallument les torches</h2>${Object.entries(STAFF).map(([n, [r, x]]) => `<div class="${r}">${face(n)}<h3>${n}</h3><p>${x}</p></div>`).join("")}</section>`;
+<section class="staff creme"><h2>Ceux qui rallument les torches</h2>${Object.entries(STAFF).map(([n, [r, x]]) => `<div class="${r}"><a href="#joueur-${n}">${face(n)}<h3>${n}</h3></a><p>${x}</p></div>`).join("")}</section>`;
 V.perdu = () => `<div class="page"><div class="in vide">${img("peluche", "")}<h1>Tu es sorti de la carte</h1><p>Cette page n'existe pas, ou quelqu'un l'a pillée.</p><a class="btn" href="#accueil">Retour au spawn</a></div></div>`;
 
 /* ---------- navigation ---------- */
 const route = () => location.hash.slice(1) || "accueil"; // que des ancres ASCII, rien à décoder
 const TITRE = { accueil: "", boutique: "Boutique", forum: "Forum", apropos: "À propos", connexion: "Connexion", inscription: "Inscription", panier: "Panier", compte: "Mon compte" };
-let avant = null;
+let avant = null, aCiter = null;
 function rendre(garder) {
   const r = route(); let h;
   if (r === "launcher") { if (!$("#launcher")) { history.replaceState(null, "", "#accueil"); rendre(); } $("#launcher").scrollIntoView(); return; }
   if (r === "vue") return;
-  if (r.startsWith("forum-")) h = pageForum(r.slice(6)); else if (r.startsWith("sujet-")) h = pageSujet(r.slice(6)); else h = (Object.hasOwn(TITRE, r) ? V[r] : V.perdu)();
+  if (r.startsWith("forum-")) h = pageForum(r.slice(6)); else if (r.startsWith("sujet-")) h = pageSujet(r.slice(6)); else if (r.startsWith("joueur-")) h = pageJoueur(r.slice(7)); else h = (Object.hasOwn(TITRE, r) ? V[r] : V.perdu)();
   if (route() !== r) return;
-  $("#vue").innerHTML = h.replace(/ ([!?:;»])/g, "\u00a0$1").replace(/(\d) (?=\d{3}\b)/g, "$1\u00a0"); tete(); const nomPage = TITRE[r] || (/^(sujet|forum)-/.test(r) && $("#vue h1")?.firstChild.textContent); document.title = nomPage ? `${nomPage} · Cendrelune` : "Cendrelune";
+  $("#vue").innerHTML = h.replace(/ ([!?:;»])/g, "\u00a0$1").replace(/(\d) (?=\d{3}\b)/g, "$1\u00a0"); tete(); const nomPage = TITRE[r] || (/^(sujet|forum|joueur)-/.test(r) && $("#vue h1")?.firstChild.textContent); document.title = nomPage ? `${nomPage} · Cendrelune` : "Cendrelune";
   if (!garder) { scrollTo({ top: 0, behavior: "instant" }); fermer(); if (avant !== null && avant !== r) $("#vue").focus({ preventScroll: true }); }
-  avant = r; bas(); if (r === "accueil") { rebours(); braises(); }
+  if (avant !== r && !garder) cible = null; if (aCiter && r === "forum-taverne") { cible = aCiter; aCiter = null; } avant = r; poserBarre(); bas(); if (r === "accueil") { rebours(); braises(); }
 }
 addEventListener("hashchange", () => { if (!route().startsWith("forum")) cherche = ""; rendre(); });
 addEventListener("storage", e => { if (e.key === CLE && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) rendre(true); });
@@ -314,6 +329,13 @@ const A = {
     if (!moi()) return besoinLogin();
     boite("Nouveau sujet", `<form data-f="sujet" novalidate><div class="ch"><label for="s-chan">Channel</label><select id="s-chan" name="chan">${CHANS.filter(c => !c.ro && !c.chat).map(c => `<option value="${c.id}" ${c.id === (b.dataset.c || "questions") ? "selected" : ""}>#${c.nom}</option>`).join("")}</select></div>${champ("s-titre", "Titre", 'maxlength="90" autocomplete="off" required')}<div class="ch"><label for="s-texte">Message</label><textarea id="s-texte" name="s-texte" maxlength="3000" required></textarea><div class="err" id="e-s-texte"></div></div><div class="row"><button class="btn">Publier</button><button type="button" class="btn b2" data-a="fermer">Annuler</button></div></form>`);
   },
+  citer(_, b) {
+    const id = b.dataset.id, d = lire(), m = d.chat.find(m => idM(m) === id) || d.sujets.flatMap(s => s.rep).find(r => r.id === id); if (!m) return;
+    cible = { id, par: m.par, texte: m.texte.slice(0, 120) + (m.texte.length > 120 ? "..." : "") }; poserBarre(); ($("#mess") || $("#rep")).focus();
+  },
+  pasCiter() { cible = null; poserBarre(); ($("#mess") || $("#rep")).focus(); },
+  voir(_, b) { const e = document.getElementById(b.dataset.id); if (!e) return toast("Ce message n'est plus là."); e.scrollIntoView({ block: "center" }); e.classList.add("vu"); setTimeout(() => e.classList.remove("vu"), 1400); },
+  interpeller(_, b) { const n = b.dataset.n; if (!moi()) return besoinLogin(); const m = lire().chat.filter(m => m.par === n).pop(); if (m) aCiter = { id: idM(m), par: n, texte: m.texte.slice(0, 120) }; location.hash = "forum-taverne"; setTimeout(() => { const i = $("#mess"); if (i) { if (!m) i.value = `@${n} `; i.focus(); } }, 60); },
   resolu(_, b) { maj(d => { const s = d.sujets.find(s => s.id === b.dataset.id); s.ok = !s.ok; }); rendre(true); },
   supSujet(_, b) { boite("Supprimer ce sujet ?", `<p>Le sujet et ses réponses disparaîtront du forum.</p><div class="row"><button class="btn" data-a="supSujetOui" data-id="${b.dataset.id}">Supprimer</button><button class="btn b2" data-a="fermer">Annuler</button></div>`); },
   supSujetOui(_, b) { maj(d => { const u = moi(d); d.sujets = d.sujets.filter(s => s.id !== b.dataset.id || s.par !== u?.pseudo); }); location.hash = "forum"; toast("Sujet supprimé."); },
@@ -365,8 +387,12 @@ const F = {
       }, 5000);
     }
   },
-  reponse(f) { const texte = f.rep.value.trim(), u = moi(); if (!u) return besoinLogin(); if (erreurs(f, { rep: texte ? "" : "Ta réponse est vide." })) return; maj(d => d.sujets.find(s => s.id === f.dataset.id)?.rep.push({ id: uid(), par: u.pseudo, t: Date.now(), v: 0, texte })); rendre(true); toast("Réponse publiée."); },
-  chat(f) { const t = f.mess.value.trim(), u = moi(); if (!t || !u) return; f.reset(); dire(u.pseudo, t); bavarder(alea(["Pixelle", "Noxii", "Kerdrel", "Sorbet"]), alea(REPONSES.find(r => r[0].test(t))[1]).replace("{p}", u.pseudo), 2200 + Math.random() * 1500); },
+  reponse(f) { const texte = f.rep.value.trim(), u = moi(); if (!u) return besoinLogin(); if (erreurs(f, { rep: texte ? "" : "Ta réponse est vide." })) return; maj(d => d.sujets.find(s => s.id === f.dataset.id)?.rep.push({ id: uid(), par: u.pseudo, t: Date.now(), v: 0, texte, ...cible && { a: cible } })); cible = null; rendre(true); toast("Réponse publiée."); },
+  chat(f) {
+    const t = f.mess.value.trim(), u = moi(); if (!t || !u) return; const a = cible; cible = null; poserBarre(); f.reset(); dire(u.pseudo, t, a);
+    const mien = lire().chat.at(-1), appel = a?.par || t.match(/^@(\w+)/)?.[1], qui = Object.hasOwn(JOUEURS, appel || "") ? appel : alea(["Pixelle", "Noxii", "Kerdrel", "Sorbet"]);
+    bavarder(qui, alea(REPONSES.find(r => r[0].test(t))[1]).replace("{p}", u.pseudo), 2200 + Math.random() * 1500, { id: idM(mien), par: u.pseudo, texte: t.slice(0, 120) });
+  },
 };
 document.addEventListener("submit", e => { const f = e.target.dataset.f; if (f) { e.preventDefault(); F[f](e.target); } });
 document.addEventListener("input", e => {

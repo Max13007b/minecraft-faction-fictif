@@ -208,6 +208,16 @@ details summary{cursor:pointer;min-height:44px;padding:9px 0}
 @media(max-width:760px){.chat{height:calc(100svh - 230px)}}
 @media(max-width:400px){.ip{font-size:23px;gap:8px;padding-left:12px}}
 
+.jo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:30px}.jo:hover b,.nom:hover b{text-decoration:underline}.nom{text-decoration:none}
+.msg{grid-template-columns:40px 1fr auto}.msg .rp{opacity:0;padding:0 4px;align-self:start;font-size:14px}.msg:hover .rp,.rp:focus-visible{opacity:1}@media(hover:none){.msg .rp{opacity:1}}
+.cite{display:block;max-width:100%;text-align:left;border:0;background:none;padding:2px 0 6px 12px;border-left:4px solid var(--trait);font-size:14px;color:var(--doux);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px}.cite:hover{border-color:var(--or)}.suj .cite{margin-top:10px}
+.cible{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;border-left:4px solid var(--or);padding-left:12px;margin:0 14px}.cible:empty{display:none}.cible span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}form .cible{margin:0 0 8px}
+@media(max-width:760px){.msg{grid-template-columns:40px 1fr}.msg .rp{grid-column:2;opacity:1;justify-self:start;margin-top:-10px}}
+.vu{background:var(--trait)}
+.jt{display:grid;grid-template-columns:clamp(110px,24vw,330px) 1fr auto;gap:clamp(18px,4vw,60px);align-items:end}.jt>svg{width:100%;height:auto}.jt .row{margin:16px 0 10px;gap:10px}.jt p{font-size:19px}.jt .btn{margin-top:18px}.jt .solde{font-size:clamp(52px,8vw,120px);line-height:.8}
+.jl{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(28px,6vw,100px);margin-top:60px}.jl h2{font-size:30px;color:var(--doux);margin-bottom:8px}.jl h2:not(:first-child){margin-top:40px}.jl a{display:block;text-decoration:none;border-top:4px solid var(--haut);padding:14px 0}.jl a:hover h3,.jl a:hover p{text-decoration:underline}.jl h3{font-size:clamp(28px,3.4vw,46px);line-height:.95}.jl span{font-size:14px;color:var(--doux)}
+@media(max-width:760px){.jt{grid-template-columns:104px 1fr;align-items:start}.jt .solde{grid-column:1/-1;text-align:left}.jl{grid-template-columns:minmax(0,1fr)}.page.joueur h1{font-size:clamp(34px,10vw,60px)}}
+
 /* a propos */
 .recit{position:relative;overflow:hidden}.recit>img{width:100%;height:min(74vh,720px);object-fit:cover;object-position:20% 60%}.recit::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--fond) 20px,#10323d00 60%)}
 .recit h1{position:relative;z-index:1;font-size:clamp(50px,10vw,164px);line-height:.82;margin-top:-1.2em;padding:0 max(3vw,18px);text-shadow:0 6px #0a222b}
@@ -217,7 +227,7 @@ details summary{cursor:pointer;min-height:44px;padding:9px 0}
 .saisons b{font:400 clamp(72px,15vw,240px)/.74 Jersey,sans-serif;color:#33707f;grid-row:1/3}.saisons>div:last-child b{color:var(--or)}
 .saisons h2{font-size:clamp(28px,4vw,56px)}.saisons p{align-self:start;margin-top:4px}
 .staff{padding:clamp(40px,6vw,90px) max(3vw,18px);display:grid;grid-template-columns:2.6fr 1.5fr 1.5fr 1fr 1fr;gap:24px;align-items:end}.staff h2{align-self:start;font-size:clamp(40px,5.4vw,84px);line-height:.86}
-.staff svg{width:100%;height:auto}.staff h3{margin:12px 0 2px}.staff .admin h3{font-size:44px}
+.staff a{text-decoration:none}.staff a:hover h3{text-decoration:underline}.staff svg{width:100%;height:auto}.staff h3{margin:12px 0 2px}.staff .admin h3{font-size:44px}
 @media(max-width:700px){.texte{display:block}.gros{margin-bottom:28px}.texte div{margin-left:12vw}.staff{grid-template-columns:repeat(4,1fr);gap:20px 14px}.staff h2{grid-column:1/-1}.staff .admin{grid-column:span 2}.staff .modo:last-child{grid-column:3/5}.staff .modo{grid-column:span 2}.staff .modo svg{width:60%}.staff .admin h3{font-size:34px}}
 
 /* pied, dialogues */
