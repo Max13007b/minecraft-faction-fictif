@@ -41,6 +41,7 @@ const { chromium } = require("playwright"), assert = require("assert"), path = r
   await va("accueil"); await p.click("#dl"); await p.waitForFunction(() => document.querySelector("#prog-t").textContent.includes("Prêt à jouer"), null, { timeout: 15000 }); ok("démo du launcher");
   await va("carte"); const tr = () => p.locator(".monde").evaluate(e => e.style.transform), t0 = await tr(); await p.locator(".c-lieux button", { hasText: "Braisenuit" }).click(); assert.match(await txt("#c-info"), /loups/); const t1 = await tr(); assert.notEqual(t0, t1);
   await p.mouse.move(700, 450); await p.mouse.down(); await p.mouse.move(600, 400); await p.mouse.up(); const t2 = await tr(); assert.notEqual(t1, t2); await p.mouse.wheel(0, -300); await p.waitForTimeout(100); assert.notEqual(t2, await tr()); ok("carte : villes, glisser, zoom");
+  await p.setViewportSize({ width: 1990, height: 1300 }); for (const r of ["accueil", "boutique", "carte", "forum", "forum-taverne", "apropos", "connexion", "inscription", "panier", "nimporte"]) { await va(r); assert.equal(await p.evaluate(() => Math.round(document.documentElement.scrollHeight - document.querySelector("#pied").getBoundingClientRect().bottom - scrollY)), 0, r); } ok("pied de page collé en bas");
   await va("nimporte"); assert.match(await txt("#vue"), /sorti de la carte/); await va("%"); assert.match(await txt("#vue"), /sorti de la carte/); ok("page inconnue");
   assert.deepEqual(err, []); await b.close(); console.log("Tout passe.");
 })().catch(e => { console.error(e); process.exit(1); });
