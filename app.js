@@ -110,8 +110,9 @@ let joueurs = 1284;
 const V = {};
 V.accueil = () => `
 <section class="hero">${img("hero", "Un château fort en voxels au crépuscule, devant une lune brisée dont les éclats tombent sur la vallée", 'fetchpriority="high"')}<canvas id="braises" aria-hidden="true"></canvas>
-<h1>La lune est tombée.<br>Prends ta part.</h1>
-<div class="hud"><p><i class="pt"></i><span><span id="joueurs">${nb(joueurs)}</span> joueurs en ligne</span></p><button class="ip" data-a="ip">${IP}<span>Copier l'IP</span></button><a class="btn" href="#launcher" data-a="versLauncher">Télécharger le launcher</a></div></section>
+<div class="hero-t"><h1>La lune est tombée.<br>Prends ta part.</h1>
+<div class="row"><a class="btn" href="#launcher" data-a="versLauncher">Télécharger le launcher</a><a class="btn b3" href="#apropos">En savoir plus</a></div>
+<div class="hud"><p><i class="pt"></i><span><span id="joueurs">${nb(joueurs)}</span> joueurs en ligne</span></p><button class="ip" data-a="ip">${IP}<span>Copier l'IP</span></button></div></div></section>
 
 <section class="chute">
 <div class="chute-t"><h2>Vendredi, 21 h.<br>Un éclat tombe.</h2><p>La première faction qui le ramène à sa base remporte 900 Éclats. Les autres savent où tu habites.</p></div>
