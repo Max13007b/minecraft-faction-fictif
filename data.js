@@ -23,7 +23,7 @@ const TITRES = [
   { id: "seigneur", nom: "Seigneur de guerre", prix: 2200 }, { id: "dernier", nom: "Dernier debout", prix: 5000 },
 ];
 const CODES = { CHUTE10: 10 };
-const STAFF = { Maelwen: ["admin", "Fondation et événements"], Torgal: ["admin", "Mods et launcher"], Isk_: ["modo", "Forum et litiges"], Brumaire: ["modo", "Constructions"] };
+const STAFF = { Maelwen: ["admin", "Fondation et événements"], Torgal: ["admin", "Mods et launcher"], Isk_: ["modo", "Forum et litiges"], Brumaire: ["builder", "Constructions"] };
 const CHANS = [
   { id: "annonces", nom: "annonces", g: "Quartier général", d: "Les nouvelles du serveur. Seule l'équipe publie, tout le monde répond.", ro: 1 },
   { id: "reglement", nom: "règlement", g: "Quartier général", d: "Les règles, et les discussions pour les faire évoluer." },
@@ -50,9 +50,12 @@ const CHAT = [["Pixelle", 34, "quelqu'un vend des flèches ?"], ["Kerdrel", 31, 
 const BAVARD = ["qui est chaud pour le cratère vendredi ?", "je viens de perdre 3 stacks de fer dans la lave, ça va très bien", "le pont de la rivière est encore cassé", "quelqu'un a vu mon cheval ?", "la vue depuis les îles, incroyable", "cherche un duo pour miner", "qui a mis un creeper dans mon salon", "gg à Braisenuit pour la défense d'hier"];
 const REPONSES = [[/salut|bonjour|hello|coucou|yo\b|hey/i, ["salut {p} ! bienvenue à la taverne", "yo {p}, prends une chaise"]], [/faction|recrut/i, ["regarde dans #recrutement {p}, les Corbeaux cherchent du monde", "La Meute recrute aussi {p}"]], [/raid|guerre|pvp|combat/i, ["vendredi 21 h au cratère, amène des potions {p}", "je dis rien, y'a des espions ici"]], [/\?/, ["bonne question, demande dans #questions un admin répond vite", "je crois que oui {p}, mais vérifie"]], [/./, ["pas faux {p}", "haha", "je note {p}", "la taverne approuve"]]];
 const ADMIN = [[/launcher|t[ée]l[ée]charg|install|mod/i, "Torgal", "Relance le launcher en premier : il répare les fichiers manquants au démarrage. Si le souci continue, réponds ici avec le message affiché."], [/grade|boutique|achat|pay|[ée]clat|coin/i, "Maelwen", "Les grades et les Éclats sont liés à ton compte et s'activent tout de suite. Tu retrouves chaque commande dans ta page Compte."], [/ban|trich|cheat|insult|signal/i, "Isk_", "Je regarde ça. Ajoute l'heure et une capture si tu en as une, ça nous aide à trancher vite."], [/claim|faction|territoire|raid/i, "Isk_", "Tape /f help en jeu pour la liste complète. L'essentiel : /f claim pour revendiquer, /f map pour voir les voisins, et 10 points de puissance par membre actif."], [/./, "Maelwen", "Bonne question ! Je transmets à l'équipe. En attendant, le règlement épinglé dans #règlement couvre déjà pas mal de cas."]];
-const JOUEURS = {
+const JOUEURS = { // faction, bio, grade
   Maelwen: ["Équipe Cendrelune", "Organise le chaos hebdomadaire. Si le ciel gronde, ne cherche pas plus loin."], Torgal: ["Équipe Cendrelune", "A cassé la lune. Répare le launcher."],
   Isk_: ["Équipe Cendrelune", "Lit tous les litiges. Oui, tous."], Brumaire: ["Équipe Cendrelune", "Dessine des ponts que vous faites sauter."],
-  Kerdrel: ["Les Corbeaux", "Tient la forteresse du nord. Recrute des archers."], Noxii: ["Sans faction", "En barque, de nuit, sans torche."],
-  Sorbet: ["La Meute", "Murailles, pièges et pain."], Pixelle: ["Les Corbeaux", "Au cratère tous les vendredis."], Tibo_le_Vrai: ["Sans faction", "Le faux Tibo a été banni."],
+  Kerdrel: ["Les Corbeaux", "Tient la forteresse du nord. Recrute des archers.", "netherite"], Noxii: ["Sans faction", "En barque, de nuit, sans torche.", "diamant"],
+  Sorbet: ["La Meute", "Murailles, pièges et pain.", "iron"], Pixelle: ["Les Corbeaux", "Au cratère tous les vendredis.", "iron"], Tibo_le_Vrai: ["Sans faction", "Le faux Tibo a été banni."],
+  Vesprine: ["Braisenuit", "Ne sort que pendant la Chute.", "netherite"], Obsi_: ["La Meute", "Mine à la couche la plus basse, sans regarder en bas.", "diamant"],
+  Lumo: ["Les Corbeaux", "Pose des torches partout. Vraiment partout.", "diamant"], Grizou: ["Braisenuit", "Dompte des loups et perd ses bottes.", "iron"],
+  PatateDouce: ["Sans faction", "Agriculture et diplomatie."], Mistral_: ["La Meute", "Toujours en retard aux raids."], Okarun: ["Sans faction", "Premier jour, déjà trois morts."],
 };

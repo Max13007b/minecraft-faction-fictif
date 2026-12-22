@@ -78,9 +78,10 @@ function compter(panier, u) {
 }
 
 /* ---------- morceaux ---------- */
+const ROLES = { admin: "Admin", builder: "Builder", modo: "Modo" };
 const badge = nom => {
-  const s = STAFF[nom]; if (s) return `<span class="tag ${s[0]}">${s[0] === "admin" ? "Admin" : "Modo"}</span>`;
-  const u = lire().users.find(u => u.pseudo === nom); if (!u) return "";
+  const s = STAFF[nom]; if (s) return `<span class="tag ${s[0]}">${ROLES[s[0]]}</span>`;
+  const u = lire().users.find(u => u.pseudo === nom) || (Object.hasOwn(JOUEURS, nom) ? { grade: JOUEURS[nom][2] } : {});
   return (u.grade ? `<span class="tag ${u.grade}">${produit(u.grade).nom}</span>` : "") + (u.titre ? `<span class="tag t">${esc(TITRES.find(t => t.id === u.titre).nom)}</span>` : "");
 };
 const joueur = nom => `<a class="jo" href="#joueur-${esc(nom)}">${face(nom)}<b>${esc(nom)}</b></a>`;
@@ -183,8 +184,12 @@ const voteBtn = (id, v) => `<button class="vote" data-a="vote" data-id="${id}" a
 const aVote = id => { const d = lire(), u = moi(d); return u && (d.votes[u.id] || []).includes(id); };
 const auteur = (nom, t) => `<div class="meta">${joueur(nom)}${badge(nom)}<span>${ilya(t)}</span></div>`;
 function canaux(actif) { const d = lire(); let g = ""; return `<nav class="chans" aria-label="Channels">${CHANS.map(c => (c.g !== g ? `<h2>${g = c.g}</h2>` : "") + `<a href="#forum-${c.id}" ${c.id === actif ? 'aria-current="page"' : ""}>${c.nom}<span>${c.chat ? "live" : d.sujets.filter(s => s.chan === c.id).length}</span></a>`).join("")}</nav>`; }
-const equipe = () => `<aside class="equipe"><h2>L'équipe</h2><ul>${Object.entries(STAFF).map(([n, [r, x]]) => `<li>${joueur(n)} ${r === "admin" ? "admin" : "modo"}</li>`).join("")}</ul><p class="petit">Joueurs simulés : tes messages ne quittent pas ton navigateur.</p></aside>`;
-const cadre = (c, h) => `<div class="page"><div class="forum"><div class="cote">${canaux(c)}${equipe()}</div><div>${h}</div></div></div>`;
+function enLigne() { // l'équipe, puis les grades du plus cher au moins cher
+  const u = moi(), tous = Object.keys(JOUEURS).filter(n => !u || n !== u.pseudo).map(n => [n, STAFF[n] ? STAFF[n][0] : JOUEURS[n][2] || ""]); if (u) tous.unshift([u.pseudo, u.grade]);
+  const groupes = [["admin", "Admins"], ["builder", "Builders"], ["modo", "Modos"], ...[...GRADES].sort((a, b) => b.prix - a.prix).map(g => [g.id, g.nom]), ["", "Sans grade"]];
+  return `<aside class="membres" aria-label="Joueurs en ligne">${groupes.map(([k, t]) => { const l = tous.filter(x => x[1] === k); return l.length ? `<section class="${k}"><h2>${t}<span>${l.length}</span></h2><ul>${l.map(([n]) => `<li>${joueur(n)}</li>`).join("")}</ul></section>` : ""; }).join("")}<p class="petit">Et ${nb(joueurs - tous.length)} autres en jeu. Joueurs simulés : tes messages ne quittent pas ton navigateur.</p></aside>`;
+}
+const cadre = (c, h) => `<div class="page"><div class="forum"><div class="cote">${canaux(c)}</div><div>${h}</div>${enLigne()}</div></div>`;
 const listeSujets = c => {
   const q = cherche.toLowerCase().trim(), l = lire().sujets.filter(s => (q || !c || s.chan === c) && (!q || (s.titre + " " + s.texte + " " + s.par).toLowerCase().includes(q)));
   l.sort((a, b) => (c && !q ? !!b.pin - !!a.pin : 0) || (tri === "recent" ? b.t - a.t : b.v + b.rep.length * 3 - a.v - a.rep.length * 3));
@@ -356,7 +361,7 @@ const F = {
     const email = f.email.value.trim().toLowerCase(), pseudo = f.pseudo.value.trim(), m = f.mdp.value, d = lire();
     if (erreurs(f, {
       email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "Il manque quelque chose dans cet email." : d.users.some(u => u.email === email) ? "Un compte existe déjà avec cet email." : "",
-      pseudo: !/^\w{3,16}$/.test(pseudo) ? "3 à 16 caractères : lettres, chiffres et _ uniquement." : d.users.some(u => u.pseudo.toLowerCase() === pseudo.toLowerCase()) || [...Object.keys(STAFF), "Kerdrel", "Noxii", "Pixelle", "Sorbet", "Tibo_le_Vrai"].some(n => n.toLowerCase() === pseudo.toLowerCase()) ? "Ce pseudo est déjà pris." : "",
+      pseudo: !/^\w{3,16}$/.test(pseudo) ? "3 à 16 caractères : lettres, chiffres et _ uniquement." : d.users.some(u => u.pseudo.toLowerCase() === pseudo.toLowerCase()) || [...Object.keys(JOUEURS)].some(n => n.toLowerCase() === pseudo.toLowerCase()) ? "Ce pseudo est déjà pris." : "",
       mdp: m.length < 8 ? "8 caractères au minimum." : "", mdp2: m !== f.mdp2.value ? "Les deux mots de passe sont différents." : "",
     })) return;
     const sel = nouveauSel(), h = await hacher(m, sel);
