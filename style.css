@@ -141,14 +141,15 @@ input[type=radio],input[type=checkbox]{accent-color:var(--corail);width:20px;hei
 .err{color:#ffb7a3;font-weight:600;font-size:15px;margin-top:6px}.err:empty{display:none}
 [aria-invalid=true]{outline:3px solid var(--corail)}
 .note{border-radius:12px;background:#3b3420;color:#ffe3ad;padding:12px 16px;font-size:15px;max-width:none}
-.auth{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh;padding-top:68px}
-.auth>img{width:100%;height:100%;object-fit:cover;object-position:40% 50%}
-.auth>div{padding:48px clamp(18px,5vw,72px);max-width:600px;width:100%}
-.auth h1{margin-bottom:14px;font-size:clamp(46px,5vw,72px);line-height:.88}.auth form{margin-top:24px}
+.auth{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;align-items:center;justify-items:end;padding:96px max(6vw,18px) 40px}
+.auth>img,.auth>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}.auth>img{object-fit:cover;object-position:30% 0;animation:avance 14s cubic-bezier(.2,.6,.2,1)}.auth>canvas{z-index:-1}
+.auth::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,#071a21e0,#071a2100 62%),linear-gradient(0deg,#071a21b0,#071a2100 40%)}
+.auth>div{width:min(480px,100%);padding:clamp(24px,3vw,40px);background:#0c2832d9;backdrop-filter:blur(18px) saturate(1.2);border-radius:28px;box-shadow:inset 0 1px #f3e2c22e,0 50px 100px -30px #000;animation:pose .7s cubic-bezier(.2,.7,.2,1)}
+.auth h1{margin-bottom:14px;font-size:clamp(46px,4.4vw,68px);line-height:.88}.auth form{margin-top:22px}
 .oeil{position:relative}.oeil button{position:absolute;right:4px;top:3px;height:44px;border:0;background:#0a2630;padding:0 12px;font-size:14px;text-decoration:underline}
 .oeil input{padding-right:96px!important}
 .force{height:8px;background:#0a2630;margin-top:8px}.force i{display:block;height:100%;width:0;background:var(--corail)}
-@media(max-width:860px){.auth{grid-template-columns:minmax(0,1fr)}.auth>img{height:180px}.auth>div{padding-top:28px;max-width:none}}
+@media(max-width:860px){.auth{justify-items:center;align-items:end;padding:min(34svh,270px) 14px 28px}.auth>img{height:62svh;object-position:26% 0}.auth>canvas{height:62svh}.auth::before{background:linear-gradient(0deg,#071a21 calc(100% - 62svh),#071a2100 calc(100% - 20svh))}}
 
 /* panier, compte */
 .recap{border-radius:22px;background:var(--creme);color:var(--encre);padding:24px}.recap .petit{color:#4b5a58}.recap input[name=code]{color:var(--creme)}
@@ -250,9 +251,10 @@ svg[viewBox="0 0 10 10"]{border-radius:16%}
 @media(prefers-reduced-motion:no-preference){
 @keyframes entre{from{opacity:0;transform:translateY(12px)}}
 @keyframes monte{from{opacity:.2;transform:translateY(34px)}}
-@keyframes avance{from{transform:scale(1.07)}}
+@keyframes avance{from{transform:scale(1.07)}}@keyframes pose{from{opacity:0;transform:translateY(26px)}}
 #vue.neuf>*{animation:entre .5s cubic-bezier(.2,.7,.2,1) backwards}
 .hero>img{animation:avance 9s cubic-bezier(.2,.6,.2,1)}
 #toasts div,dialog[open]{animation:entre .3s ease-out}
 @supports(animation-timeline:view()){.chute-t,.rebours,.fort h2,.fen,.disc li,.disc>div,.gr>img,.ecl>div,.merch article,.saisons>div,.staff>div,.texte>*{animation:monte linear both;animation-timeline:view();animation-range:entry 0% entry 45%}}
 }
+@media(min-width:861px){.auth>div:has([data-f=inscription]){width:min(640px,100%)}.auth form[data-f=inscription]{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}.auth form[data-f=inscription]>:is(.note,.err,.btn,label:has([type=checkbox])){grid-column:1/-1}}

@@ -143,10 +143,10 @@ ${GRADES.map(p => { const px = prixDe(p, u), a = p.rang <= r; return `<section c
 let apres = ""; // page à rouvrir après connexion
 const champ = (id, l, x, aide = "") => `<div class="ch"><label for="${id}">${l}</label><input id="${id}" name="${id}" ${x} aria-describedby="e-${id}">${aide ? `<small>${aide}</small>` : ""}<div class="err" id="e-${id}"></div></div>`;
 const mdp = (id, l, ac, aide = "") => `<div class="ch"><label for="${id}">${l}</label><div class="oeil"><input id="${id}" name="${id}" type="password" autocomplete="${ac}" required aria-describedby="e-${id}"><button type="button" data-a="oeil" aria-label="Afficher le mot de passe">Afficher</button></div>${aide}<div class="err" id="e-${id}"></div></div>`;
-V.connexion = () => moi() ? (location.replace("#compte"), "") : `<div class="auth">${img("castle", "")}<div><h1>Content de te revoir</h1><p>Ton panier, tes grades et tes sujets t'attendent.</p>
+V.connexion = () => moi() ? (location.replace("#compte"), "") : `<div class="auth">${img("castle", "", 'fetchpriority="high"')}<canvas id="braises" aria-hidden="true"></canvas><div><h1>Content de te revoir</h1><p>Ton panier, tes grades et tes sujets t'attendent.</p>
 <form data-f="connexion" novalidate>${champ("ident", "Email ou pseudo Minecraft", 'autocomplete="username" required')}${mdp("mdp", "Mot de passe", "current-password")}<div class="err" id="e-form" role="alert"></div><button class="btn full" style="margin-top:8px">Se connecter</button></form>
 <p style="margin-top:22px">Pas encore de compte ? <a href="#inscription">Rejoins l'aventure</a></p></div></div>`;
-V.inscription = () => moi() ? (location.replace("#compte"), "") : `<div class="auth">${img("castle", "")}<div><h1>Rejoins l'aventure</h1><p>Un compte pour ton panier, tes grades et le forum. 100 Éclats offerts à l'arrivée.</p>
+V.inscription = () => moi() ? (location.replace("#compte"), "") : `<div class="auth">${img("castle", "", 'fetchpriority="high"')}<canvas id="braises" aria-hidden="true"></canvas><div><h1>Rejoins l'aventure</h1><p>Un compte pour ton panier, tes grades et le forum. 100 Éclats offerts à l'arrivée.</p>
 <form data-f="inscription" novalidate><p class="note" style="margin-bottom:20px">Site de démonstration : ton compte reste dans ce navigateur. N'utilise pas un vrai mot de passe.</p>
 ${champ("email", "Email", 'type="email" autocomplete="email" required')}${champ("pseudo", "Pseudo Minecraft", 'autocomplete="username" maxlength="16" spellcheck="false" required', "3 à 16 caractères : lettres, chiffres et _")}
 ${mdp("mdp", "Mot de passe", "new-password", `<div class="force" aria-hidden="true"><i id="force"></i></div><small id="force-t">8 caractères au minimum</small>`)}${mdp("mdp2", "Confirme le mot de passe", "new-password")}
@@ -261,7 +261,7 @@ function rendre(garder) {
   if (route() !== r) return;
   $("#vue").innerHTML = h.replace(/ ([!?:;»])/g, "\u00a0$1").replace(/(\d) (?=\d{3}\b)/g, "$1\u00a0"); tete(); const nomPage = TITRE[r] || (/^(sujet|forum|joueur)-/.test(r) && $("#vue h1")?.firstChild.textContent); document.title = nomPage ? `${nomPage} · Cendrelune` : "Cendrelune";
   $("#vue").classList.toggle("neuf", !garder); if (!garder) { scrollTo({ top: 0, behavior: "instant" }); fermer(); if (avant !== null && avant !== r) $("#vue").focus({ preventScroll: true }); }
-  if (avant !== r && !garder) cible = null; if (aCiter && r === "forum-taverne") { cible = aCiter; aCiter = null; } avant = r; poserBarre(); bas(); if (r === "accueil") { rebours(); braises(); }
+  if (avant !== r && !garder) cible = null; if (aCiter && r === "forum-taverne") { cible = aCiter; aCiter = null; } avant = r; poserBarre(); bas(); if (r === "accueil") rebours(); braises();
 }
 addEventListener("hashchange", () => { if (!route().startsWith("forum")) cherche = ""; rendre(); });
 addEventListener("storage", e => { if (e.key === CLE && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) rendre(true); });
