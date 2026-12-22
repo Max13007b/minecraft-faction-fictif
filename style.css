@@ -71,8 +71,10 @@ main{min-height:70vh}
 .ip{display:flex;align-items:center;min-height:52px;border:0;padding:6px 8px 6px 18px;font:26px/1 Jersey,sans-serif;gap:16px;text-align:left}
 .ip span{white-space:nowrap;background:var(--trait);padding:6px 12px 9px;font-size:22px}
 @media(max-width:700px){.hero{align-items:flex-end;min-height:100svh;padding-bottom:40px}.hero>img{height:66%;object-position:64% 50%}.hero::after{background:linear-gradient(0deg,var(--fond) 38%,#10323dc4 60%,#10323d00 78%)}.hero .btn,.hero .ip{width:100%;justify-content:space-between}.hero .btn{justify-content:center}.hero p{font-size:17px;margin:14px 0 20px}}
-.chute{position:relative;min-height:640px;display:grid;align-items:end;overflow:hidden}
-.chute::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071a21f5 0,#071a2199 34%,#071a2100 64%)}
+.chute{position:relative;min-height:900px;display:grid;align-items:end;overflow:hidden;background:#071a21}
+.chute>img{height:700px;object-position:50% 100%}
+.chute .band{padding-bottom:64px;position:relative;z-index:1}
+.chute::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071a21 200px,#071a2100 330px)}
 .chute .in{position:relative;z-index:1;width:100%;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end}
 .rebours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .rebours div{padding:16px 4px 12px;font-size:14px;text-align:center}
@@ -110,7 +112,7 @@ main{min-height:70vh}
 .dw .m{padding:20px;display:grid;gap:14px;align-content:end}
 .msg{display:grid;grid-template-columns:40px 1fr;gap:12px}
 .msg svg{width:40px;height:40px}.msg p{overflow-wrap:anywhere}.msg small{color:var(--doux)}
-@media(max-width:860px){.chute .in,.jeu,.lance,.disc .in{grid-template-columns:minmax(0,1fr)}.chute{min-height:760px}.chute>img{height:62%}.chute::after{background:linear-gradient(0deg,#071a21 42%,#071a2100 78%)}}
+@media(max-width:860px){.chute .in,.jeu,.lance,.disc .in{grid-template-columns:minmax(0,1fr)}.chute{min-height:890px}.chute>img{height:450px}.chute::after{background:linear-gradient(0deg,#071a21 440px,#071a2100 520px)}}
 @media(max-width:560px){.fen,.dw{grid-template-columns:minmax(0,1fr)}.fen aside,.dw aside{display:none}.fen{min-height:340px}}
 
 /* boutique */
