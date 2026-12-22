@@ -17,6 +17,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
 main:focus{outline:0}
+h1,h2,h3,#vue a,#vue p,.meta b{overflow-wrap:anywhere}
+.duo>*,.prof>*,.li>*{min-width:0}
+.forum>div,.duo>div,.suj .c{min-width:0}
 main{min-height:70vh}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:99;background:var(--creme);color:var(--encre);padding:10px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -66,7 +69,7 @@ main{min-height:70vh}
 .on-line{display:inline-flex;align-items:center;gap:10px;font:26px/1 Jersey,sans-serif;margin-bottom:18px}
 .on-line i,.pt{width:12px;height:12px;background:var(--mousse);display:inline-block;flex:none}
 .ip{display:flex;align-items:center;min-height:52px;border:0;padding:6px 8px 6px 18px;font:26px/1 Jersey,sans-serif;gap:16px;text-align:left}
-.ip span{background:var(--trait);padding:6px 12px 9px;font-size:22px}
+.ip span{white-space:nowrap;background:var(--trait);padding:6px 12px 9px;font-size:22px}
 @media(max-width:700px){.hero{align-items:flex-end;min-height:100svh;padding-bottom:40px}.hero>img{height:66%;object-position:64% 50%}.hero::after{background:linear-gradient(0deg,var(--fond) 38%,#10323dc4 60%,#10323d00 78%)}.hero .btn,.hero .ip{width:100%;justify-content:space-between}.hero .btn{justify-content:center}.hero p{font-size:17px;margin:14px 0 20px}}
 .chute{position:relative;min-height:640px;display:grid;align-items:end;overflow:hidden}
 .chute::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071a21f5 0,#071a2199 34%,#071a2100 64%)}
@@ -129,6 +132,8 @@ main{min-height:70vh}
 .tag{display:inline-block;font:20px/1 Jersey,sans-serif;padding:3px 8px 5px;background:var(--trait);color:var(--creme);white-space:nowrap}
 .tag.iron{background:#cfd4d6;color:#1b2529}.tag.diamant{background:#4fdcd6;color:#052a2c}.tag.netherite{background:#3a3038;color:#ffcf6b}.tag.admin{background:var(--corail);color:#1d0a05}.tag.modo{background:var(--or);color:#2a1a02}.tag.ok{background:var(--mousse);color:#0e2408}.tag.t{background:none;color:var(--or);padding-inline:0}
 
+.slot.photo{padding:0!important;overflow:hidden;box-shadow:none;background:#d9cdb6}.slot.photo img{width:100%;height:100%;object-fit:cover}.prod:hover .slot.photo img{transform:scale(1.04)}
+
 /* formulaires */
 label{display:block;font-weight:600;margin-bottom:6px}
 input:not([type=radio],[type=checkbox]),select,textarea{width:100%;min-height:50px;padding:11px 14px;background:#0a2630;border:0;box-shadow:inset 3px 3px #061a21,inset -3px -3px #2c5f6d;border-radius:0;font-size:16px}
@@ -170,6 +175,7 @@ input[type=radio],input[type=checkbox]{accent-color:var(--corail);width:20px;hei
 details summary{cursor:pointer;min-height:44px;padding:9px 0}
 
 /* forum */
+.forum>*{min-width:0}
 .forum{display:grid;grid-template-columns:236px minmax(0,1fr) 230px;gap:24px;align-items:start;max-width:1320px;margin-inline:auto}
 .chans{background:var(--nuit);clip-path:var(--coupe);padding:18px 12px;position:sticky;top:88px}
 .chans h2{font-size:23px;color:var(--doux);padding:10px 10px 6px}
@@ -199,6 +205,8 @@ details summary{cursor:pointer;min-height:44px;padding:9px 0}
 #msgs{flex:1;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:16px}
 #ecrit{min-height:24px;padding:0 20px;font-size:14px;color:var(--doux)}
 .chat form{display:flex;gap:8px;padding:8px 14px 16px}.chat .cta{padding:8px 20px 20px}
+@media(max-width:760px){.chat{height:calc(100svh - 230px)}.forum .chans{margin-top:-24px}}
+@media(max-width:400px){.ip{font-size:23px;gap:8px;padding-left:12px}}
 
 /* a propos */
 .recit{position:relative;min-height:560px;display:flex;align-items:flex-end;padding:120px max(5vw,18px) 48px;overflow:hidden}

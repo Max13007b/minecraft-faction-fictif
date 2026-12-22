@@ -20,7 +20,7 @@ function face(nom) { // visage 8x8 tiré du pseudo
   const r = (x, y, w, H2, c) => `<rect x="${x}" y="${y}" width="${w}" height="${H2}" fill="${c}"/>`;
   return `<svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true">${r(0, 0, 10, 10, fond) + r(1, 1, 8, 9, peau) + r(1, 1, 8, 2, chev) + r(1, 3, 1, 1 + (h >>> 16) % 4, chev) + r(8, 3, 1, 1 + (h >>> 18) % 4, chev) + ((h >>> 20) & 1 ? r(2, 3, 3, 1, chev) : "") + r(2, 5, 1, 1, "#fff") + r(3, 5, 1, 1, oeil) + r(6, 5, 1, 1, oeil) + r(7, 5, 1, 1, "#fff") + r(4, 6, 2, 1, "#0003") + ((h >>> 22) & 1 ? r(3, 7, 4, 2, chev) + r(4, 7, 2, 1, "#7b3b30") : r(4, 8, 2, 1, "#7b3b30"))}</svg>`;
 }
-function toast(t) { const d = document.createElement("div"); d.textContent = t; $("#toasts").append(d); setTimeout(() => d.remove(), 4200); }
+function toast(t) { const d = document.createElement("div"); d.textContent = t; const z = $("#toasts"); z.append(d); while (z.children.length > 2) z.firstChild.remove(); setTimeout(() => d.remove(), 4200); }
 function boite(titre, html) { const b = $("#boite"); b.innerHTML = `<h2 id="boite-t">${titre}</h2>${html}`; if (!b.open) b.showModal(); }
 const fermer = () => $("#boite").open && $("#boite").close();
 
@@ -52,7 +52,7 @@ async function hacher(mdp, sel) {
 const nouveauSel = () => hex(crypto.getRandomValues(new Uint8Array(16)));
 function connecter(d, u) { // le panier d'invité rejoint celui du compte
   d.session = u.id;
-  for (const i of d.invite.items) ajouter(u.panier, u, i.id, i.taille, i.q);
+  for (const i of d.invite.items) if (!(produit(i.id).rang < Math.max(0, ...u.panier.items.map(x => produit(x.id).rang || 0)))) ajouter(u.panier, u, i.id, i.taille, i.q);
   if (d.invite.code) u.panier.code = d.invite.code;
   d.invite = { items: [], code: "" };
 }
@@ -64,7 +64,6 @@ function ajouter(panier, u, id, taille = "", q = 1) {
   if (p.type === "grade") {
     if (p.rang <= rangDe(u)) return `Tu as déjà le grade ${produit(u.grade).nom}.`;
     const autre = panier.items.find(i => produit(i.id).type === "grade");
-    if (autre && produit(autre.id).rang > p.rang && q === 1 && autre.id !== id) { panier.items = panier.items.filter(i => i !== autre); panier.items.push({ id, taille: "", q: 1 }); return ""; }
     panier.items = panier.items.filter(i => i !== autre); panier.items.push({ id, taille: "", q: 1 }); return "";
   }
   const l = panier.items.find(i => i.id === id && i.taille === taille);
@@ -114,7 +113,7 @@ V.accueil = () => `
 <h1>La lune <br>est tombée. <br>Prends ta part.</h1>
 <p>Monte ta faction, fortifie ton territoire et bats-toi pour chaque éclat. Un serveur PvP Faction moddé, avec son propre launcher.</p>
 <div class="row"><a class="btn" href="#launcher" data-a="versLauncher">Télécharger le launcher</a>
-<button class="ip slot" data-a="ip" aria-label="Copier l'adresse du serveur">${IP}<span>Copier l'IP</span></button></div></div></section>
+<button class="ip slot" data-a="ip">${IP}<span>Copier l'IP</span></button></div></div></section>
 
 <section class="chute">${img("crater", "Un éclat de lune incandescent planté au fond d'un cratère", 'loading="lazy"')}
 <div class="band"><div class="in"><div><h2>Vendredi, 21 h. Un éclat tombe.</h2><p class="lead" style="color:var(--creme)">Chaque semaine, un morceau de lune s'écrase quelque part sur la carte. La première faction qui ramène son cœur à sa base remporte 900 Éclats. Toutes les autres savent où tu habites.</p></div>
@@ -126,7 +125,7 @@ V.accueil = () => `
 <li><h3>Lance un raid</h3><p>Canons à TNT, béliers et échelles d'assaut. Aucun mur ne tient éternellement.</p></li>
 <li><h3>Découvre 40 mods maison</h3><p>Armes lunaires, montures et machines de siège, déjà installés dans le launcher.</p></li></ul></div></div></section>
 
-<section class="band creme"><div class="in"><h2>Les Corbeaux tiennent la carte. Pour l'instant.</h2><p class="lead">Puissance des cinq premières factions de la saison 4.</p>
+<section class="band creme"><div class="in"><h2>Les Corbeaux tiennent la carte. Pour l'instant.</h2><p class="lead">Points gagnés au cratère et en raid depuis le début de la saison 4.</p>
 <ol class="rang">${FACTIONS.map(([n, p], i) => `<li><span>${i + 1}</span><span>${n}</span><span class="bar" style="width:${p / FACTIONS[0][1] * 100}%">${nb(p)}</span></li>`).join("")}</ol></div></section>
 
 <section class="band" id="launcher"><div class="in lance"><div><h2>Un launcher, et tu es dans la vallée</h2>
@@ -148,7 +147,7 @@ V.boutique = () => {
 <div class="prods">${COINS.map(p => carte(p)).join("")}</div></div></section>
 <section class="band creme"><div class="in"><h2>Merch</h2><p class="lead">Pour porter les couleurs de la lune même hors ligne.</p><div class="prods">${MERCH.map(p => carte(p)).join("")}</div></div></section>`;
 };
-const carte = p => `<article class="prod"><div class="slot">${img(p.id, p.nom, 'loading="lazy"')}</div><h3>${p.nom}</h3><p>${p.desc}</p>${p.tailles ? `<div><label for="t-${p.id}">Taille</label><select id="t-${p.id}" style="color:var(--creme)">${p.tailles.map(t => `<option ${t === "M" ? "selected" : ""}>${t}</option>`).join("")}</select></div>` : ""}<span class="prix" style="margin-top:auto">${eur(p.prix)}</span><button class="btn s ${p.type === "coins" ? "b3" : ""}" style="margin:0" data-a="ajout" data-id="${p.id}">Ajouter<span class="vh"> ${p.nom}</span></button></article>`;
+const carte = p => `<article class="prod"><div class="slot ${p.type === "merch" ? "photo" : ""}">${img(p.id, p.nom, 'loading="lazy"')}</div><h3>${p.nom}</h3><p>${p.desc}</p>${p.tailles ? `<div><label for="t-${p.id}">Taille</label><select id="t-${p.id}" style="color:var(--creme)">${p.tailles.map(t => `<option ${t === "M" ? "selected" : ""}>${t}</option>`).join("")}</select></div>` : ""}<span class="prix" style="margin-top:auto">${eur(p.prix)}</span><button class="btn s ${p.type === "coins" ? "b3" : ""}" style="margin:0" data-a="ajout" data-id="${p.id}">Ajouter<span class="vh"> ${p.nom}</span></button></article>`;
 
 let apres = ""; // page à rouvrir après connexion
 const champ = (id, l, x, aide = "") => `<div class="ch"><label for="${id}">${l}</label><input id="${id}" name="${id}" ${x} aria-describedby="e-${id}">${aide ? `<small>${aide}</small>` : ""}<div class="err" id="e-${id}"></div></div>`;
@@ -169,7 +168,7 @@ V.panier = () => {
   if (!c.n) return `<div class="page"><div class="in"><h1>Ton panier</h1><div class="vide">${img("coins4", "")}<h2>Le coffre est vide</h2><p>Un grade, quelques Éclats ou une peluche : il y a de quoi le remplir.</p><a class="btn" href="#boutique">Voir la boutique</a></div></div></div>`;
   const merch = pa.items.some(i => produit(i.id).type === "merch");
   return `<div class="page"><div class="in"><h1>Ton panier</h1><p class="lead">${u ? `Enregistré sur le compte de ${esc(u.pseudo)}. Tu le retrouveras à ta prochaine connexion.` : `Tu n'es pas connecté. <a href="#connexion">Connecte-toi</a> pour garder ce panier sur ton compte.`}</p>
-<div class="duo"><ul>${pa.items.map((i, k) => { const p = produit(i.id); return `<li class="li"><div class="slot">${img(p.id, "")}</div><div><h3>${nomLigne(i)}</h3><small>${p.type === "grade" && u && u.grade ? `Différence avec ton grade ${produit(u.grade).nom}` : eur(prixDe(p, u)) + " l'unité"}</small>${p.type === "grade" ? "" : `<div class="qte"><button data-a="q" data-k="${k}" data-v="-1" aria-label="Retirer un exemplaire">-</button><span aria-label="Quantité">${i.q}</span><button data-a="q" data-k="${k}" data-v="1" aria-label="Ajouter un exemplaire" ${i.q >= 10 ? "disabled" : ""}>+</button></div>`}</div><div><div class="prix">${eur(prixDe(p, u) * i.q)}</div><button class="lien" data-a="oter" data-k="${k}">Retirer<span class="vh"> ${nomLigne(i)}</span></button></div></li>`; }).join("")}</ul>
+<div class="duo"><ul>${pa.items.map((i, k) => { const p = produit(i.id); return `<li class="li"><div class="slot ${p.type === "merch" ? "photo" : ""}">${img(p.id, "")}</div><div><h3>${nomLigne(i)}</h3><small>${p.type === "grade" && u && u.grade ? `Différence avec ton grade ${produit(u.grade).nom}` : eur(prixDe(p, u)) + " l'unité"}</small>${p.type === "grade" ? "" : `<div class="qte"><button data-a="q" data-k="${k}" data-v="-1" aria-label="Retirer un exemplaire">-</button><span aria-label="Quantité">${i.q}</span><button data-a="q" data-k="${k}" data-v="1" aria-label="Ajouter un exemplaire" ${i.q >= 10 ? "disabled" : ""}>+</button></div>`}</div><div><div class="prix">${eur(prixDe(p, u) * i.q)}</div><button class="lien" data-a="oter" data-k="${k}">Retirer<span class="vh"> ${nomLigne(i)}</span></button></div></li>`; }).join("")}</ul>
 <aside class="card"><h2 style="font-size:34px">Récapitulatif</h2><form data-f="code" class="row" style="margin-top:16px;flex-wrap:nowrap"><label class="vh" for="code">Code promo</label><input id="code" name="code" placeholder="Code promo" value="${esc(pa.code || "")}" autocomplete="off"><button class="btn b2 s" style="background:var(--trait)">OK</button></form>
 <div class="tot"><span>Sous-total</span><span>${eur(c.sous)}</span>${c.remise ? `<span>Code ${esc(pa.code)}</span><span>-${eur(c.remise)}</span>` : ""}<span class="g">Total</span><span class="g">${eur(c.total)}</span></div>
 <fieldset class="pay" style="border:0;padding:0;margin:0 0 16px"><legend style="font-weight:600">Moyen de paiement fictif</legend>${["Carte de démonstration", "Bourse d'émeraudes", "Crédit du forgeron"].map((m, i) => `<label><input type="radio" name="pay" value="${m}" ${i ? "" : "checked"}>${m}</label>`).join("")}</fieldset>
@@ -181,7 +180,7 @@ V.compte = () => {
   const c = compter(u.panier, u), miens = d.sujets.filter(s => s.par === u.pseudo);
   return `<div class="page"><div class="in"><div class="prof">${face(u.pseudo)}<div><h1>${esc(u.pseudo)}</h1><div class="row" style="margin-top:12px;gap:8px">${badge(u.pseudo) || '<span class="tag">Sans grade</span>'}<span class="petit">Membre depuis le ${new Date(u.t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</span></div></div><div class="solde">${nb(u.eclats)}<small>Éclats</small></div></div>
 <div class="duo"><div>
-<section class="bloc"><div class="row sp"><h2>Ton panier</h2>${c.n ? `<a class="btn s" href="#panier">Voir et payer, ${eur(c.total)}</a>` : ""}</div>${c.n ? `<ul>${u.panier.items.map(i => `<li class="li"><div class="slot">${img(i.id, "")}</div><h3>${nomLigne(i)}</h3><span>x ${i.q}</span></li>`).join("")}</ul>` : `<p>Il est vide. <a href="#boutique">Passe à la boutique</a> pour le remplir.</p>`}</section>
+<section class="bloc"><div class="row sp"><h2>Ton panier</h2>${c.n ? `<a class="btn s" href="#panier">Voir et payer, ${eur(c.total)}</a>` : ""}</div>${c.n ? `<ul>${u.panier.items.map(i => `<li class="li"><div class="slot ${produit(i.id).type === "merch" ? "photo" : ""}">${img(i.id, "")}</div><h3>${nomLigne(i)}</h3><span>x ${i.q}</span></li>`).join("")}</ul>` : `<p>Il est vide. <a href="#boutique">Passe à la boutique</a> pour le remplir.</p>`}</section>
 <section class="bloc"><h2>Tes commandes</h2>${u.cmd.length ? u.cmd.slice().reverse().map(o => `<details class="card" style="margin-bottom:10px;padding:12px 20px"><summary><b>${o.id}</b>, ${new Date(o.t).toLocaleDateString("fr-FR")}, ${eur(o.total)}</summary><ul>${o.lignes.map(l => `<li>${esc(l.nom)} x ${l.q}, ${eur(l.prix)}</li>`).join("")}</ul><p class="petit">Payée avec : ${esc(o.pay)}. ${o.merch ? "Merch en route vers ton avant-poste." : "Activée sur ton compte."}</p></details>`).join("") : "<p>Aucune commande pour l'instant.</p>"}</section>
 <section class="bloc"><h2>Tes sujets</h2>${miens.length ? `<ul>${miens.map(s => `<li><a class="lien" href="#sujet-${s.id}">${esc(s.titre)}</a> <span class="petit">${s.rep.length} réponse${s.rep.length > 1 ? "s" : ""}</span></li>`).join("")}</ul>` : `<p>Tu n'as rien publié. <a href="#forum">Lance une discussion</a>.</p>`}</section></div>
 <aside><section class="card bloc"><h2>Titres</h2><p class="petit">Affichés à côté de ton pseudo sur le forum.</p><ul class="titres">${TITRES.map(t => { const a = u.titres.includes(t.id), e = u.titre === t.id; return `<li><span>${t.nom}</span><button class="btn s ${a ? "b3" : ""}" data-a="titre" data-id="${t.id}" ${!a && u.eclats < t.prix ? "disabled" : ""}>${e ? "Retirer" : a ? "Porter" : nb(t.prix) + " Éclats"}<span class="vh"> ${t.nom}</span></button></li>`; }).join("")}</ul></section>
@@ -207,7 +206,7 @@ function pageForum(id) {
   const c = CHANS.find(x => x.id === id); if (id && !c) return V.perdu(); if (c && c.chat) return pageChat(c);
   const peut = !c || !c.ro;
   return cadre(id, `<div class="row sp"><div><h1 style="font-size:46px">${c ? "#" + c.nom : "Le forum"}</h1><p class="lead">${c ? c.d : "Les discussions du moment, tous channels confondus."}</p></div>${peut ? `<button class="btn" data-a="nouveau" data-c="${id}">Nouveau sujet</button>` : ""}</div>
-<div class="outils"><label class="vh" for="cherche">Rechercher</label><input id="cherche" type="search" placeholder="Rechercher dans le forum" value="${esc(cherche)}"><div class="seg" role="group" aria-label="Trier">${[["populaire", "Populaires"], ["recent", "Récents"]].map(([k, t]) => `<button data-a="tri" data-k="${k}" aria-pressed="${tri === k}">${t}</button>`).join("")}</div></div><div id="liste">${listeSujets(id)}</div>`);
+<h2 class="vh">Sujets</h2><div class="outils"><label class="vh" for="cherche">Rechercher</label><input id="cherche" type="search" placeholder="Rechercher dans le forum" value="${esc(cherche)}"><div class="seg" role="group" aria-label="Trier">${[["populaire", "Populaires"], ["recent", "Récents"]].map(([k, t]) => `<button data-a="tri" data-k="${k}" aria-pressed="${tri === k}">${t}</button>`).join("")}</div></div><div id="liste">${listeSujets(id)}</div>`);
 }
 function pageSujet(id) {
   const d = lire(), s = d.sujets.find(x => x.id === id), u = moi(d); if (!s) return V.perdu();
@@ -245,7 +244,7 @@ V.apropos = () => `<section class="recit">${img("hero", "La vallée de Cendrelun
 V.perdu = () => `<div class="page"><div class="in vide">${img("peluche", "")}<h1>Tu es sorti de la carte</h1><p>Cette page n'existe pas, ou quelqu'un l'a pillée.</p><a class="btn" href="#accueil">Retour au spawn</a></div></div>`;
 
 /* ---------- navigation ---------- */
-const route = () => decodeURIComponent(location.hash.slice(1)) || "accueil";
+const route = () => location.hash.slice(1) || "accueil"; // que des ancres ASCII, rien à décoder
 const TITRE = { accueil: "", boutique: "Boutique", forum: "Forum", apropos: "À propos", connexion: "Connexion", inscription: "Inscription", panier: "Panier", compte: "Mon compte" };
 let avant = null;
 function rendre(garder) {
@@ -254,7 +253,7 @@ function rendre(garder) {
   if (r === "vue") return;
   if (r.startsWith("forum-")) h = pageForum(r.slice(6)); else if (r.startsWith("sujet-")) h = pageSujet(r.slice(6)); else h = (Object.hasOwn(TITRE, r) ? V[r] : V.perdu)();
   if (route() !== r) return;
-  $("#vue").innerHTML = h; tete(); document.title = TITRE[r] ? `${TITRE[r]} · Cendrelune` : "Cendrelune";
+  $("#vue").innerHTML = h.replace(/ ([!?:;»])/g, "\u00a0$1").replace(/(\d) (?=\d{3}\b)/g, "$1\u00a0"); tete(); const nomPage = TITRE[r] || (/^(sujet|forum)-/.test(r) && $("#vue h1")?.firstChild.textContent); document.title = nomPage ? `${nomPage} · Cendrelune` : "Cendrelune";
   if (!garder) { scrollTo({ top: 0, behavior: "instant" }); fermer(); if (avant !== null && avant !== r) $("#vue").focus({ preventScroll: true }); }
   avant = r; bas(); if (r === "accueil") { rebours(); braises(); }
 }
@@ -335,7 +334,11 @@ const A = {
   supSujetOui(_, b) { maj(d => { const u = moi(d); d.sujets = d.sujets.filter(s => s.id !== b.dataset.id || s.par !== u?.pseudo); }); location.hash = "forum"; toast("Sujet supprimé."); },
   supRep(_, b) { maj(d => { const u = moi(d), s = d.sujets.find(s => s.id === b.dataset.id); s.rep = s.rep.filter(r => r.id !== b.dataset.r || r.par !== u?.pseudo); }); rendre(true); },
 };
-document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) A[b.dataset.a](e, b); if (e.target.id === "boite") fermer(); });
+const fermerMenu = () => { $("#nav").classList.remove("on"); $("#menu").setAttribute("aria-expanded", "false"); };
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#nav").classList.contains("on")) { fermerMenu(); $("#menu").focus(); } });
+document.addEventListener("click", e => {
+  if (!e.target.closest("#menu")) fermerMenu();
+   const b = e.target.closest("[data-a]"); if (b && !b.disabled) A[b.dataset.a](e, b); if (e.target.id === "boite") fermer(); });
 
 /* ---------- formulaires ---------- */
 const erreurs = (f, o) => { $$(".err", f).forEach(e => { e.textContent = ""; }); $$("[aria-invalid]", f).forEach(e => e.removeAttribute("aria-invalid")); let p; for (const [k, t] of Object.entries(o)) if (t) { const e = $("#e-" + k, f), i = $("#" + k, f); if (e) e.textContent = t; if (i) { i.setAttribute("aria-invalid", "true"); p ||= i; } } p?.focus(); return Object.values(o).some(Boolean); };

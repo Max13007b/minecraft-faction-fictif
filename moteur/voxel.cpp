@@ -61,6 +61,7 @@ D hgt(D x,D z){D n=fbm(x/60,z/60,11);D rv=205+38*sin(z/62.)-z*.12;D dr=fabs(x-rv
 D edge=sst(60,190,dr);h+=edge*fbm(x/42,z/42,31)*62;h+=sst(250,400,z)*(fbm(x/38,z/38,44)*70-8)*sst(10,60,dr);
 D dc=hypot((x-CX)*.9,z-CZ);D k=1-sst(36,64,dc+6*(vn(x/6,z/6,3)-.5));h=h*(1-k)+CH*k;
 D cr=hypot(x-128,z-128);if(cr<30){D e=1-sst(16,30,cr);h=h*(1-e)+(56-7*(1-sst(4,15,cr)))*e;}
+if(cr<95){D lim=56+.10*max(0.,cr-18)+3*fbm(x/9,z/9,71);D k_=1-sst(70,95,cr);h=min(h,h*(1-k_)+lim*k_);}
 if(z<46){D q=(1-sst(20,46,z))*(1-sst(150,196,x));h=max(h,h*(1-q)+58*q);}return h;}
 void tree(G&g,int x,int y,int z,int t){int s=x*31+z;if(t){int H=9+hs(x,z,1)%6;g.box(x,y,z,x,y+H-2,z,WOOD);for(int i=0;i<H-1;i++){int r=((H-i)*.38)*((i%3)?1:.62)+.6;for(int a=-r;a<=r;a++)for(int b=-r;b<=r;b++)if(a*a+b*b<=r*r+1&&h1(x+a,i,z+b,5)>.1&&!g.g(x+a,y+2+i,z+b))g.s(x+a,y+2+i,z+b,LEAF);}g.s(x,y+H+1,z,LEAF);}
 else{int H=5+hs(x,z,1)%3;g.box(x,y,z,x,y+H,z,WOOD);for(int a=-4;a<=4;a++)for(int b=-3;b<=3;b++)for(int c=-4;c<=4;c++){D r=a*a/14.+b*b/6.+c*c/14.;if(r<1+.35*(h1(x+a,b,z+c,8)-.5)&&!g.g(x+a,y+H+1+b,z+c))g.s(x+a,y+H+1+b,z+c,LEAFR);}}}
@@ -72,7 +73,7 @@ void wall(G&g,int x0,int z0,int x1,int z1,int b,int h){int n=max(abs(x1-x0),abs(
 void world(G&g){vector<int>H(g.X*g.Z);for(int z=0;z<g.Z;z++)for(int x=0;x<g.X;x++){int h=min(150.,hgt(x,z));H[z*g.X+x]=h;D sl=fabs(hgt(x+1.5,z)-hgt(x-1.5,z))+fabs(hgt(x,z+1.5)-hgt(x,z-1.5));D dc=hypot(x-CX,z-CZ);
 for(int y=0;y<=h;y++){int k=STONE;if(y>h-4)k=y==h?GRASS:DIRT;if(sl>5.5||h>96+8*h1(x,z,2))k=STONE;if(h>108+10*vn(x/5.,z/5.,3)&&y>h-3)k=SNOW;if(h<=WL+1&&y>h-3)k=SAND;if(h<WL+16&&h>WL&&k==GRASS&&dc<34)k=PATH;g.s(x,y,z,k);}
 for(int y=h+1;y<=WL;y++)g.s(x,y,z,WATER);}
-for(int z=22;z<330;z++)for(int x=2;x<g.X-2;x++){int h=H[z*g.X+x];if(h<=WL+1||h>98||g.g(x,h,z)!=GRASS)continue;if(hypot(x-CX,z-CZ)<42||hypot(x-128,z-128)<34||(x>128&&x<175&&z>70&&z<128))continue;D q=vn(x/22.,z/22.,77);if(h1(x,z,55)<.004+.03*sst(.45,.8,q)&&!(z<40&&x>185&&x<240))tree(g,x,h+1,z,vn(x/30.,z/30.,99)>.42);
+for(int z=22;z<330;z++)for(int x=2;x<g.X-2;x++){int h=H[z*g.X+x];if(h<=WL+1||h>98||g.g(x,h,z)!=GRASS)continue;if(hypot(x-CX,z-CZ)<42||hypot(x-128,z-128)<30||(x>80&&x<128&&z>60&&z<128)||(z>128&&fabs((x-128)-(z-128)*.695)<14+(z-128)*.16&&z<240))continue;D q=vn(x/22.,z/22.,77);if(h1(x,z,55)<.004+.03*sst(.45,.8,q)&&!(z<40&&x>185&&x<240))tree(g,x,h+1,z,vn(x/30.,z/30.,99)>.42);
 else if(h1(x,z,56)<.006)g.s(x,h+1,z,LEAFR);}
 // castle
 int b=CH+1;wall(g,CX-28,CZ-26,CX+28,CZ-26,b,11);wall(g,CX-28,CZ+26,CX+28,CZ+26,b,11);wall(g,CX-28,CZ-26,CX-28,CZ+26,b,11);wall(g,CX+28,CZ-26,CX+28,CZ+26,b,11);
@@ -88,7 +89,8 @@ for(int i=0;i<34;i++){int x=CX-24+(hs(i,1,1)%49),z=CZ-20+(hs(i,2,1)%12);if(abs(x
 for(int i=0;i<16;i++){int x=226+(hs(i,3,3)%22)-(i%2)*62,z=66+i*9;int h=H[z*g.X+x];int w=3+i%2;if(h<=WL+1||h>66||H[(z+w+1)*g.X+x+w+1]>h+4||H[(z+w+1)*g.X+x-w-1]>h+4)continue;for(int a=-w-1;a<=w+1;a++)for(int c=-w-1;c<=w+1;c++)for(int y=h-4;y<=h;y++)g.s(x+a,y,z+c,BRICKD);for(int y=h+1;y<h+14;y++)for(int a=-w-1;a<=w+1;a++)for(int c=-w-1;c<=w+1;c++)g.s(x+a,y,z+c,AIR);
 g.box(x-w,h+1,z-w,x+w,h+5,z+w,PLANK);for(int a=-1;a<=1;a+=2)for(int c=-1;c<=1;c+=2)g.box(x+a*w,h+1,z+c*w,x+a*w,h+5,z+c*w,WOOD);g.box(x-1,h+3,z-w,x-1,h+4,z-w,WIN);g.box(x+1,h+3,z-w,x+1,h+4,z-w,WIN);g.box(x-w,h+3,z,x-w,h+4,z,WIN);for(int k=0;k<=w+1;k++)g.box(x-w-1+k,h+6+k,z-w-1,x+w+1-k,h+6+k,z+w+1,i%3?ROOF:BANR);}
 // crater shards
-{int h=49;for(int i=0;i<13;i++){D a=i*2.4,r=i?3+(i%4)*3.2:0;int x=128+cos(a)*r,z=128+sin(a)*r,L=i?5+hs(i,5,5)%9:21;for(int y=-3;y<L;y++){D w=(i?1.8:4.2)*(1-(D)y/L);D ox=cos(a)*y*.35*(i>0),oz=sin(a)*y*.35*(i>0);for(int p=-5;p<=5;p++)for(int q=-5;q<=5;q++)if(abs(p)+abs(q)<=w)g.s(x+p+ox,h+y,z+q+oz,CRYS);}}
+{int h=51;for(int i=0;i<9;i++){D a=i*.7+.3,r=8+(i%3)*2.5;D L=6+hs(i,5,5)%6;for(D y=-3;y<L;y+=.5){D w=2.1*(1-y/L)+.3;D ox=cos(a)*(r+y*.55),oz=sin(a)*(r+y*.55);for(int p=-3;p<=3;p++)for(int q=-3;q<=3;q++)if(hypot(p,q)<=w)g.s(128+p+ox,h+y,128+q+oz,CRYS);}}
+for(int a=-12;a<=12;a++)for(int b=-12;b<=12;b++)for(int c=-12;c<=12;c++){D q=sqrt(a*a+b*b*1.15+c*c);if(q>9.8+1.6*(vn(a/3.+9,b/3.+c/4.+9,3)-.5)*2)continue;D k=fabs(a*.6+b*.5-c*.4+5*(vn(a/4.+20,b/4.+c/5.+20,8)-.5)*2);D k2=fabs(a*.5-b*.8+c*.3+5*(vn(a/4.+30,b/4.-c/5.+30,18)-.5)*2-2);int t_=(vn(a/3.+40,(b+c)/3.+40,5)>.6?MOOND:MOON);if(k<.8||k2<.6)t_=q<8?LAVA:AIR;else if(q<8)t_=LAVA;g.s(128+a,h+4+b,128+c,t_);}
 for(int i=0;i<500;i++){D a=h1(i,1,1)*6.283,r=6+h1(i,2,1)*20;int x=128+cos(a)*r,z=128+sin(a)*r,y=H[z*g.X+x];g.s(x,y,z,r<13?LAVA:(i%3?MOOND:STONE));if(i%9==0)g.s(x,y+1,z,MOON);}}
 // floating islands
 int I[][4]={{150,104,215,15},{196,122,290,12},{392,120,245,18},{96,110,300,20},{60,95,190,10}};for(auto&p:I){int R=p[3];for(int a=-R;a<=R;a++)for(int c=-R;c<=R;c++){D q=hypot(a,c)/R+.3*(vn((a+p[0])/5.,(c+p[2])/5.,8)-.5);if(q>1)continue;int dn=(1-q)*(R*1.1+8*h1(a,c,p[0])),up=(1-q)*4;for(int y=-dn;y<=up;y++)g.s(p[0]+a,p[1]+y,p[2]+c,y==up?GRASS:y>up-3?DIRT:STONE);if(h1(a,c,p[2])<.035&&q<.75)tree(g,p[0]+a,p[1]+up+1,p[2]+c,(R&1));}}
@@ -108,7 +110,7 @@ for(int s=0;s<2;s++)for(int i=0;i<4;i++)g.box(s?x1+1+i:x0-1-i,y0+3-i/2,12,s?x1+1
 void coin(G&g,D x,int y,D z){for(int a=-6;a<=6;a++)for(int c=-6;c<=6;c++){D q=a*a+c*c;if(q<=34){g.s(x+a,y,z+c,GOLD);if(q>20)g.s(x+a,y+1,z+c,GOLD);else g.s(x+a,y+1,z+c,abs(a)+abs(c)<=2?CORAL:FLOW+0==0?0:GOLD);}}}
 int main(int ac,char**av){mats();string w=av[1];D q=atof(av[2]);if(w=="world"){G g(512,256,512);world(g);g.fin();int c=ac>3?atoi(av[3]):-1;auto S=[&](int s){return max(4,(int)(s*q));};
 D k=q<.5?.4:1;int W=2200*k,h=1240*k;if(c<0||c==0)render(g,{196,71,4},{243,87,200},47,W,h,S(150),"hero",1.05);
-if(c<0||c==1)render(g,{152,75,90},{127,57,131},40,1400*k,900*k,S(150),"crater",1.7);
+if(c<0||c==1)sunc=sunc*.42,render(g,{98,64,93},{139,71,142},52,1400*k,900*k,S(150),"crater",1.9);
 if(c<0||c==2)render(g,{236,92,122},{289,88,192},55,1400*k,900*k,S(150),"castle",1.05);
 }else{studio=true;sunc=V(1,.93,.82)*1.5;sun=nrm({-.45,.75,-.5});for(int i=0;i<11;i++){G g(32,34,32);string n;
 if(i==0)helm(g,IRON,IRON2,0),n="iron";if(i==1)helm(g,DIA,DIA2,1),n="diamant";if(i==2)helm(g,NETH,NETHD,2),n="netherite";

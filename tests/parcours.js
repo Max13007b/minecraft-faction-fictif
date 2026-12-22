@@ -27,8 +27,11 @@ const { chromium } = require("playwright"), assert = require("assert"), path = r
   await va("forum-taverne"); await p.fill("#mess", "salut"); await p.press("#mess", "Enter"); await p.waitForTimeout(4200); const c = (await db()).chat; assert(c.findIndex(m => m.par === "Testeur_1") < c.length - 1); ok("chat et réponse");
   await va("compte"); await p.click("[data-a=sortir]"); await va("connexion"); await p.fill("#ident", "testeur_1"); await p.fill("#mdp", "mauvais123"); await p.click("form button.full"); await p.waitForFunction(() => document.querySelector("#e-form").textContent.includes("incorrect"));
   await p.fill("#mdp", "motdepasse1"); await p.click("form button.full"); await p.waitForURL(/#compte/); assert.match(await txt("#vue"), /Netherite/); ok("reconnexion, panier retrouvé");
+  await p.click("[data-a=sortir]"); await va("connexion"); await p.evaluate(() => { const d = JSON.parse(localStorage["cendrelune:1"]); d.users[0].grade = ""; localStorage["cendrelune:1"] = JSON.stringify(d); });
+  await va("boutique"); await p.click("[data-a=ajout][data-id=iron]"); await va("connexion"); await p.fill("#ident", "testeur_1"); await p.fill("#mdp", "motdepasse1"); await p.click("form button.full"); await p.waitForURL(/#compte/);
+  assert.deepEqual((await db()).users[0].panier.items.map(i => i.id), ["netherite"]); ok("connexion : le meilleur grade reste au panier");
   await p.click("[data-a=supprimer]"); await p.click("[data-a=supprimerOui]"); await p.waitForTimeout(200); assert.equal((await db()).users.length, 0); ok("compte supprimé");
   await va("accueil"); await p.click("#dl"); await p.waitForFunction(() => document.querySelector("#prog-t").textContent.includes("Prêt à jouer"), null, { timeout: 15000 }); ok("démo du launcher");
-  await va("nimporte"); assert.match(await txt("#vue"), /sorti de la carte/); await va("constructor"); assert.match(await txt("#vue"), /sorti de la carte/); ok("page inconnue");
+  await va("nimporte"); assert.match(await txt("#vue"), /sorti de la carte/); await va("%"); assert.match(await txt("#vue"), /sorti de la carte/); ok("page inconnue");
   assert.deepEqual(err, []); await b.close(); console.log("Tout passe.");
 })().catch(e => { console.error(e); process.exit(1); });
